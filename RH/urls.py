@@ -27,5 +27,6 @@ urlpatterns = [
 ]
 
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Las fotos y documentos cargados por los empleados deben estar disponibles
+# también cuando DEBUG está desactivado en el servidor.
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
