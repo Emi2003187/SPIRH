@@ -1,0 +1,241 @@
+.contrato-container {
+  padding: 20px;
+}
+
+.contrato-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.contrato-table th, .contrato-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+.contrato-table tr:hover {
+  background-color: #ebebeb;
+  cursor: pointer;
+}
+
+.contrato-table th {
+  background-color: #435665;
+  text-align: center;
+  color: #fff;
+}
+
+.center {
+  text-align: center;
+}
+
+@keyframes highlight {
+  0% {
+    border: 3px solid #0D6AA7;
+  }
+  100% {
+    border: 2px solid transparent;
+  }
+}
+
+.highlight-emp {
+  animation: highlight 2s forwards;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.edit-btn, .delete-btn {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.edit-btn img, .delete-btn img {
+  width: 20px;
+  height: 20px;
+}
+
+.edit-btn:hover img {
+  filter: brightness(0.8);
+}
+
+.delete-btn:hover img {
+  filter: brightness(0.8);
+}
+
+.filter-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  justify-content: space-between;
+}
+
+.filter-container .left {
+  display: flex;
+  align-items: center;
+}
+
+.filter-container label {
+  font-weight: bold;
+  margin-right: 5px;
+}
+
+.filter-container select {
+  padding: 10px;
+  border: 2px solid #000000;
+  border-radius: 15px;
+  outline: none;
+  font-size: 17px;
+  transition: border-color 0.3s;
+  background-color: #fff;
+  text-align: center;
+  height: 43px;
+  cursor: pointer;
+}
+
+.filter-container select:focus {
+  border-color: #000000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.nuevo-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.nuevo-btn:hover {
+  background-color: #0056b3;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.cancel-btn {
+  background-color: #6c757d;
+}
+
+.register-btn {
+  background-color: #0D6AA7;
+}
+
+.error-message {
+  color: red;
+  font-size: 12px;
+}
+
+.empleado-info {
+  display: flex;
+  align-items: center;
+  /* margin-right: -20px; */
+}
+
+.empleado-foto {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.pdf-btn {
+  background-color: #999999;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pdf-btn img {
+  margin-right: 8px;
+}
+
+.pdf-btn:hover {
+  background-color: #666666; /* Rojo más oscuro */
+}
+
+.pdf-content {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 50px;
+}
+
+.pdf-content .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.pdf-content .header img {
+  margin-top: -20px;
+  width: 220px;
+}
+
+.pdf-content .header-text {
+  text-align: right;
+}
+
+.pdf-content .header-text h1 {
+  font-size: 30px;
+  margin: 0;
+  margin-top: -20px;
+}
+
+.pdf-content .header-text p {
+  margin: 0;
+  font-size: 20px;
+}
+
+.pdf-content h2 {
+  text-align: center;
+  color: #0D6AA7;
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.pdf-content p {
+  margin: 0 0 15px;
+  font-size: 20px;
+}
+
+.pdf-content .autorizan {
+  margin-top: 30px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.pdf-content .generado-por {
+  font-size: 16px;
+  margin-bottom: -5px;
+  text-align: right;
+}
+
+.pdf-content .generado-por-value {
+  font-size: 16px;
+  margin-bottom: -5px;
+  text-align: right;
+}
+
+.pdf-content .admin-text {
+  font-size: 15px;
+  text-align: right;
+  color: #0D6AA7;
+  margin-bottom: 30px;
+  font-style: italic;
+}

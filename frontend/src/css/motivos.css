@@ -1,0 +1,102 @@
+.motivo-container {
+  padding: 20px;
+}
+
+.nuevo-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: background-color 0.3s;
+}
+
+.nuevo-btn:hover {
+  background-color: #0056b3;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th, .table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+.table tr:hover {
+  background-color: #ddd;
+  cursor: pointer;
+}
+
+.table th {
+  background-color: #435665;
+  text-align: center;
+  color: #fff;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-btn, .delete-btn {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.edit-btn:hover {
+  color: #007bff;
+}
+
+.delete-btn:hover {
+  color: #dc3545;
+}
+
+.error-message {
+  color: red;
+  font-size: 12px;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.cancel-btn, .register-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.cancel-btn:hover, .register-btn:hover {
+  background-color: #0056b3;
+}
+
+.edit-btn img, .delete-btn img {
+  padding: 5px 10px;
+ 
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+
+}
+.edit-btn{
+  background-color: #21BEF0;
+  border: none;
+  border-radius: 7px;
+}
+
+.delete-btn{
+  background-color: #EA1515;
+  border: none;
+  border-radius: 7%;
+}

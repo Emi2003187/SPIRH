@@ -1,0 +1,209 @@
+.success-message {
+  color: green;
+  margin-bottom: 20px;
+}
+
+.empleado-container {
+  padding: 20px;
+}
+
+.empleado-table th, .empleado-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  vertical-align: middle;
+}
+
+.empleado-table th {
+  text-align: center;
+  background-color: #435665;
+  color: #fff;
+}
+
+.empleado-table tr:hover {
+  background-color: #ddd;
+  cursor: pointer;
+}
+
+.edit-btn img, .detail-btn img, .delete-btn img {
+  padding: 5px 10px;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+}
+
+.edit-btn {
+  background-color: #21bef0;
+  border: none;
+  border-radius: 7px;
+}
+
+.detail-btn {
+  background-color: #21f0b2;
+  border: none;
+  border-radius: 7px;
+}
+
+.delete-btn {
+  background-color: #ea1515;
+  border: none;
+  border-radius: 7px;
+}
+
+.delete-btn:hover {
+  background-color: #ca0c0c;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.detail-btn:hover {
+  background-color: #07ad6e;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.edit-btn:hover {
+  background-color: #19a1ca;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal {
+  background: white;
+  padding: 20px;
+  border-radius: 5px;
+  position: relative;
+  width: 400px;
+  max-height: 70vh; 
+  overflow-y: auto;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.modal-button {
+  padding: 10px 20px;
+  margin: 5px;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  width: 175px; /* Ajusta este valor según sea necesario para que todos los botones tengan el mismo ancho */
+  text-align: center;
+  display: inline-block;
+}
+
+.cancel-btn {
+  background-color: #6c757d;
+}
+
+.register-btn, .ver-contrato-btn, .generar-contrato-btn {
+  background-color: #0D6AA7;
+}
+
+.ver-contrato-btn:hover, .generar-contrato-btn:hover {
+  background-color: #0B5A8A; /* Color más oscuro para el efecto hover */
+}
+
+.empleado-table .actions-cell {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+}
+
+.center {
+  text-align: center;
+}
+
+.container {
+  padding: 20px;
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between; /* Coloca el botón y el buscador en los extremos */
+  align-items: center; /* Alinea verticalmente */
+  margin-bottom: 20px;
+}
+
+.search-filter {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.search-filter input[type="text"] {
+  padding: 10px;
+  border: 2px solid #050505;
+  border-radius: 20px;
+  outline: none;
+  transition: border-color 0.3s;
+  font-size: 20px;
+  width: 650px; /* Ajusta según sea necesario */
+}
+
+.search-filter input[type="text"]:focus {
+  border-color: #000000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.nuevo-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.nuevo-btn:hover {
+  background-color: #0056b3;
+}
+
+.empleado-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.foto {
+  width: 300px;
+}
+
+.empleado-foto {
+  width: 50px; /* Ajusta el tamaño según sea necesario */
+  height: 50px; /* Ajusta el tamaño según sea necesario */
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.empleado-info {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* Alinea el contenido a la izquierda */
+  gap: 10px;
+  margin-left: 40px;
+  margin-right: 1px;
+}

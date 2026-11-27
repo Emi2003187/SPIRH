@@ -1,0 +1,222 @@
+/* Estilos para el contenedor principal de la página de credenciales */
+.credenciales-container {
+    padding: 20px;
+  }
+  
+  /* Estilos para el contenedor de búsqueda y el botón de nuevo */
+  .search-filter {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    justify-content: space-between;
+  }
+  
+  /* Estilos para el campo de búsqueda */
+  .search-filter input[type="text"] {
+    padding: 10px;
+    border: 2px solid #050505;
+    border-radius: 20px;
+    outline: none;
+    transition: border-color 0.3s;
+    font-size: 20px;
+    width: 650px;
+  }
+  
+  /* Estilos para el campo de búsqueda cuando está enfocado */
+  .search-filter input[type="text"]:focus {
+    border-color: #000000;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+  
+  /* Estilos para el botón de nuevo */
+  .nuevo-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  
+  /* Estilos para el botón de nuevo cuando está en hover */
+  .nuevo-btn:hover {
+    background-color: #0056b3;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Estilos para la tabla de credenciales */
+  .credenciales-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  /* Estilos para las celdas de la tabla */
+  .credenciales-table th, .credenciales-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    vertical-align: middle;
+  }
+  
+  /* Estilos para las cabeceras de la tabla */
+  .credenciales-table th {
+    background-color: #435665;
+    color: #fff;
+    text-align: center;
+  }
+  
+  /* Estilos para las filas de la tabla cuando se pasa el ratón por encima */
+  .credenciales-table tr:hover {
+    background-color: #ddd;
+    cursor: pointer;
+  }
+  
+  /* Estilos para las celdas de acciones */
+  .actions-cell {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  
+  /* Estilos para los botones de editar y eliminar */
+  .edit-btn img,
+  .delete-btn img {
+    padding: 5px 10px;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+  }
+  
+  /* Estilos específicos para el botón de editar */
+  .edit-btn {
+    background-color: #21bef0;
+    border: none;
+    border-radius: 7px;
+  }
+  
+  /* Estilos específicos para el botón de eliminar */
+  .delete-btn {
+    background-color: #ea1515;
+    border: none;
+    border-radius: 7%;
+  }
+  
+  /* Estilos para el botón de eliminar cuando está en hover */
+  .delete-btn:hover {
+    background-color: #ca0c0c;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Estilos para el botón de editar cuando está en hover */
+  .edit-btn:hover {
+    background-color: #19a1ca;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Estilos para los botones dentro del modal */
+  .modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+  
+  /* Estilos para los botones de cancelar y registrar en el modal */
+  .cancel-btn, .register-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  
+  /* Estilos para los botones de cancelar y registrar cuando están en hover */
+  .cancel-btn:hover, .register-btn:hover {
+    background-color: #0056b3;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Estilos para centrar el texto en los modales */
+  .center {
+    text-align: center;
+  }
+  
+
+/* src/css/Modal.css */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 4px;
+  width: 500px;
+  position: relative;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+/* Estilos para los campos de entrada en el modal de credenciales */
+.modal-input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.modal-input::placeholder {
+  color: #999;
+  font-style: italic;
+}
+
+/* Estilos para el campo de correo */
+.modal-input[type="email"] {
+  border-color: #4caf50; /* Color de borde verde para el campo de correo */
+  background-color: #f9f9f9; /* Color de fondo claro */
+  font-size: 16px; /* Tamaño de fuente */
+}
+
+.modal-input[type="email"]:focus {
+  border-color: #45a049; /* Color de borde verde más oscuro cuando el campo está enfocado */
+  background-color: #ffffff; /* Fondo blanco cuando el campo está enfocado */
+  outline: none; /* Elimina el borde de enfoque predeterminado del navegador */
+}
+
+/* Estilos para el campo de contraseña */
+.modal-input[type="password"] {
+  border-color: #f44336; /* Color de borde rojo para el campo de contraseña */
+  background-color: #f9f9f9; /* Color de fondo claro */
+  font-size: 16px; /* Tamaño de fuente */
+}
+
+.modal-input[type="password"]:focus {
+  border-color: #e53935; /* Color de borde rojo más oscuro cuando el campo está enfocado */
+  background-color: #ffffff; /* Fondo blanco cuando el campo está enfocado */
+  outline: none; /* Elimina el borde de enfoque predeterminado del navegador */
+}
+

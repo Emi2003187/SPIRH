@@ -1,0 +1,235 @@
+.perfil-container {
+    max-width: 1400px;
+    /* max-height: 200px; */
+    margin: 0 auto;
+    padding: 10px;
+    font-family: 'Poppins', sans-serif;
+  }
+  
+  h2 {
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 36px;
+    margin-top: 5px;
+  }
+  
+  .perfil-card {
+    display: flex;
+    flex-direction: row;
+    gap: 40px;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    padding: 40px;
+    background-color: #fff;
+    margin-top: -20px;
+  }
+  
+  .perfil-photo {
+    flex: 1;
+    text-align: center;
+  }
+  
+  .perfil-foto {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 20px;
+    border: 5px solid #0D6AA7;
+  }
+  
+  .perfil-photo h3 {
+    margin: 2px 0 10px;
+    font-size: 28px;
+  }
+  
+  .perfil-photo p {
+    margin-top: -10px;
+    color: #666;
+    font-size: 20px;
+  }
+  
+  .perfil-info {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    max-height: 70vh; /* Ajusta esta altura según sea necesario */
+    overflow-y: auto;
+    padding-right: 10px; /* Opcional: para agregar espacio entre el contenido y la barra de desplazamiento */
+  }
+  
+  .info-section {
+    margin-top: -30px;
+  }
+  
+  .info-section h3 {
+    color: #0D6AA7;
+    margin-bottom: 20px;
+    font-size: 28px;
+  }
+  
+  .info-section p {
+    margin: 10px 0;
+    font-size: 22px;
+    width: 600px;
+  }
+  
+  .info-section p strong {
+    display: inline-block;
+    width: 200px;
+    font-size: 22px;
+  }
+  
+  .info-section2 {
+    border-top: 1px solid #ddd;
+    padding-top: 2px;
+  }
+  
+  .info-section2 h3 {
+    color: #0D6AA7;
+    margin-bottom: 20px;
+    font-size: 28px;
+  }
+  
+  .info-section2 p {
+    margin: 10px 0;
+    font-size: 22px;
+  }
+  
+  .info-section2 p strong {
+    display: inline-block;
+    width: 200px;
+    font-size: 22px;
+  }
+  
+  /* Estilos para el botón de editar */
+  .perfil-boton {
+    display: flex;
+    justify-content: center;
+    margin-top: 90px;
+  }
+  
+  .boton-editar {
+    display: flex;
+    align-items: center;
+    background-color: #0D6AA7;
+    color: #fff;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease;
+  }
+  
+  .boton-editar:hover {
+    background-color: #0a4974;
+  }
+  
+  .boton-icono {
+    width: 24px;
+    height: 24px;
+    margin-right: 10px;
+  }
+
+  /* archivo: src/css/PerfilPage.css */
+
+.progreso-container {
+  background-color: #f3f3f3;
+  border-radius: 4px;
+  height: 20px;
+  width: 100%;
+  margin-top: 5px;
+}
+
+.progreso-bar {
+  background-color: #3b59e0;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.progreso-text {
+  text-align: center;
+  margin-top: 5px;
+}
+
+
+
+
+
+/* Estilos para las secciones de proyectos, tareas, evaluaciones y capacitaciones */
+.info-section1 ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.info-section1 ul li {
+  margin-bottom: 15px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background-color: #f9f9f9;
+  font-size: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.info-section1 ul li p {
+  margin: 0;
+  padding: 5px 0;
+}
+
+.info-section1 ul li p strong {
+  color: #000000;
+}
+
+.progreso-container {
+  background-color: #e0e0e0;
+  border-radius: 10px;
+  height: 25px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.progreso-bar {
+  background-color: #3b59e0;
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+
+.progreso-text {
+  text-align: center;
+  margin-top: 5px;
+  font-weight: bold;
+  color: #333;
+}
+
+.info-section1 h3 {
+  color: #0D6AA7;
+  margin-bottom: 20px;
+  font-size: 24px;
+  border-bottom: 2px solid #0D6AA7;
+  padding-bottom: 5px;
+}
+
+.info-section1 p {
+  margin: 10px 0;
+  font-size: 18px;
+}
+
+.info-section1 p strong {
+  color: #0D6AA7;
+}
+
+.info-section li {
+  background-color: #f3f4f6;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 5px 0;
+}

@@ -1,0 +1,110 @@
+import React, { useEffect, useState } from 'react';
+import '../css/TopBar.css';
+import logo from '../assets/spi-rh.png';
+import usuario from '../assets/usuario.png';
+import flecha from '../assets/DropArrow.png';
+import ojo from '../assets/ojo.png';
+import lapiz from '../assets/Lapiz.png';
+import cerrarSesionIcon from '../assets/cerrar-sesion.png';
+import { Link, useNavigate } from 'react-router-dom';
+import { fetchCredenciales, updateCredencialesEstado } from '../api/credenciales';
+
+const TopBar = () => {
+  const [employee, setEmployee] = useState(null);
+  const [credenciales, setCredenciales] = useState([]);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchEmployeeFromLocalStorage = () => {
+      const storedEmployee = localStorage.getItem('employee');
+      if (storedEmployee) {
+        const parsedEmployee = JSON.parse(storedEmployee);
+        setEmployee(parsedEmployee);
+      } else {
+        navigate('/login');
+      }
+    };
+
+    fetchEmployeeFromLocalStorage();
+
+    const handleStorageChange = (event) => {
+      if (event.key === 'employee') {
+        fetchEmployeeFromLocalStorage();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [navigate]);
+
+  useEffect(() => {
+    loadCredenciales();
+  }, []);
+
+  const loadCredenciales = async () => {
+    try {
+      const data = await fetchCredenciales();
+      setCredenciales(data);
+    } catch (error) {
+      console.error('Error fetching credenciales:', error);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (employee) {
+      try {
+        // Actualiza el estado de las credenciales a 'Inactivo'
+        await updateCredencialesEstado(employee.Credenciales, 'Inactivo');
+      } catch (error) {
+        console.error('Error updating credenciales:', error);
+      }
+    }
+    // Limpia el almacenamiento local y redirige al usuario
+    localStorage.removeItem('employee');
+    navigate('/login');
+  };
+
+  return (
+    <div className="topbar">
+      <div className="logo-section">
+        <img src={logo} alt="Logo" className="logo" />
+        <Link to="/">
+          <span className="title">SPI RH</span>
+        </Link>
+      </div>
+      <div className="user-info">
+        <img
+          src={employee && employee.Foto ? employee.Foto : usuario}
+          alt="User"
+          className="user-avatar"
+        />
+        <span className="user-name">{credenciales.find(c => c.CredencialID === employee.Credenciales)?.Usuario || 'user'}</span>
+        <img src={flecha} alt="Flecha" className="dropdown-icon" />
+        <div className="user-menu">
+          <Link to={employee ? `/profile/${employee.EmpleadoID}` : ""}>
+            <div className="menu-item">
+              <img src={ojo} alt="Ver perfil" />
+              Ver perfil
+            </div>
+          </Link>
+          <Link to={employee ? `/edit-profile/${employee.EmpleadoID}` : ""}>
+            <div className="menu-item">
+              <img src={lapiz} alt="Editar perfil" />
+              Editar perfil
+            </div>
+          </Link>
+          <hr className="hr-separator" />
+          <Link to="/login" onClick={handleLogout} className="menu-item">
+            <img src={cerrarSesionIcon} alt="Cerrar sesión" />
+            Cerrar sesión
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default TopBar;

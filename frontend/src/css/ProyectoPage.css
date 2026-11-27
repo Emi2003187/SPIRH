@@ -1,0 +1,201 @@
+.proyecto-container {
+    padding: 20px;
+  }
+  
+  .nuevo-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+  
+  .nuevo-btn:hover {
+    background-color: #0056b3;
+  }
+  
+  .proyecto-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .proyecto-table th,
+  .proyecto-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+  }
+  
+  .proyecto-table tr:hover {
+    background-color: #ddd;
+    cursor: pointer;
+  }
+  
+  .proyecto-table th {
+    background-color: #435665;
+    color: #fff;
+  }
+  
+  .actions-cell {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+  }
+  
+  .edit-btn img,
+  .delete-btn img {
+    padding: 5px 10px;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+  }
+  
+  .edit-btn {
+    background-color: #21bef0;
+    border: none;
+    border-radius: 7px;
+  }
+  
+  .delete-btn {
+    background-color: #ea1515;
+    border: none;
+    border-radius: 7%;
+  }
+  
+  .delete-btn:hover {
+    background-color: #ca0c0c;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .edit-btn:hover {
+    background-color: #19a1ca;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .error-message {
+    color: red;
+    font-size: 12px;
+  }
+  
+  .modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+  
+  .cancel-btn,
+  .register-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+  }
+  
+  .cancel-btn:hover,
+  .register-btn:hover {
+    background-color: #0056b3;
+  }
+  
+  .progress-bar {
+    background-color: #f3f3f3;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    height: 20px;
+  }
+  
+  .tooltip {
+    position: absolute;
+    display: none;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 5px;
+    border-radius: 5px;
+    font-size: 12px;
+    z-index: 1;
+  }
+  
+  .progress {
+    position: relative; 
+    height: 100%;
+    text-align: center; 
+    color: white;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: width 0.2s;
+    background-color:  #007bff; 
+  }
+  
+  .progress:hover .tooltip {
+    display: block;
+  }
+  
+  
+  .progress-value {
+    position: absolute;
+    right: 5px; 
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  
+  .center {
+    text-align: center;
+  }
+  
+  .filter-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    justify-content: space-between;
+  }
+  
+  .filter-container .left, .filter-container .center, .filter-container .right {
+    display: flex;
+    align-items: center;
+  }
+  
+  .filter-container .center {
+    flex-grow: 1;
+    justify-content: center;
+  }
+  
+  .filter-container label {
+    font-weight: bold;
+    margin-right: 5px;
+  }
+  
+  .filter-container select {
+    padding: 10px;
+    border: 2px solid #000000;
+    border-radius: 15px;
+    outline: none;
+    font-size: 17px;
+    transition: border-color 0.3s;
+    background-color: #fff;
+    text-align: center;
+    height: 43px;
+    cursor: pointer;
+  }
+  
+  .filter-container select:focus {
+    border-color: #000000;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+  
+  .filter-container input[type="text"] {
+    padding: 10px;
+    border: 2px solid #050505;
+    border-radius: 20px;
+    outline: none;
+    transition: border-color 0.3s;
+    font-size: 20px;
+    width: 650px; 
+  }
+  
+  .filter-container input[type="text"]:focus {
+    border-color: #000000;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }

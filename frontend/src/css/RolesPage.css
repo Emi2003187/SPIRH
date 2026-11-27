@@ -1,0 +1,129 @@
+/* src/css/RolesPage.css */
+
+.roles-container {
+    padding: 20px;
+  }
+  
+  .search-filter {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    justify-content: space-between;
+  }
+  
+  .search-filter input[type="text"] {
+    padding: 10px;
+    border: 2px solid #050505;
+    border-radius: 20px;
+    outline: none;
+    transition: border-color 0.3s;
+    font-size: 20px;
+    width: 650px;
+  }
+  
+  .search-filter input[type="text"]:focus {
+    border-color: #000000;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+  
+  .nuevo-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  
+  .nuevo-btn:hover {
+    background-color: #0056b3;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .roles-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .roles-table th, .roles-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    vertical-align: middle;
+  }
+  
+  .roles-table th {
+    background-color: #435665;
+    color: #fff;
+    text-align: center;
+  }
+  
+  .roles-table tr:hover {
+    background-color: #ddd;
+    cursor: pointer;
+  }
+  
+  .actions-cell {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  
+  
+  
+.edit-btn img,
+.delete-btn img {
+  padding: 5px 10px;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+}
+
+.edit-btn {
+  background-color: #21bef0;
+  border: none;
+  border-radius: 7px;
+}
+
+.delete-btn {
+  background-color: #ea1515;
+  border: none;
+  border-radius: 7%;
+}
+
+.delete-btn:hover {
+  background-color: #ca0c0c;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.edit-btn:hover {
+  background-color: #19a1ca;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+  
+  .modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+  
+  .cancel-btn, .register-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  
+  .cancel-btn:hover, .register-btn:hover {
+    background-color: #0056b3;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .center {
+    text-align: center;
+  }
+  

@@ -1,0 +1,94 @@
+/* menu.css */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+.sidebar {
+  width: 70px;
+  background-color: #477F89;
+  color: #f4f4f4;
+  font-family: "Poppins";
+  height: calc(100vh - 62px);
+  max-height: calc(100vh - 62px);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s;
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: fixed;
+  top: 62px; 
+  bottom: 0;
+  box-sizing: border-box;
+  font-weight: bolder;
+  font-size: 18px;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: #24566A;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #78A5AD;
+  border-radius: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: #9BC4CA;
+}
+
+.sidebar.open {
+  width: 250px;
+}
+
+.sidebar-toggle {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+  flex-shrink: 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 15px 20px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  white-space: nowrap;
+}
+
+.menu-item:hover {
+  background-color: #2A9D8F;
+}
+
+.menu-item.active {
+  background-color: #2A9D8F;
+}
+
+.sidebar .menu-item img {
+  display: block;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin-right: 12px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.sidebar .menu-item img.home-icon {
+  filter: none;
+}
+
+.menu-item span {
+  display: none;
+}
+
+.sidebar.open .menu-item span {
+  display: inline;
+}

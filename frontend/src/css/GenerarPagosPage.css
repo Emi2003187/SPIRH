@@ -1,0 +1,22 @@
+.generar-pagos-container {
+    padding: 20px;
+  }
+
+  .generar-pago-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 6px;
+    font-weight: bolder;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  
+  .generar-pago-btn:hover {
+    background-color: #0056b3;
+  }
+
+  .center {
+    text-align: center;
+  }
+  

@@ -1,0 +1,358 @@
+import React, { useEffect, useState } from 'react';
+import { fetchTareas, createTarea, updateTarea, deleteTarea } from '../api/tarea';
+import { fetchEmpleadosByProyecto, fetchEmpleadoById } from '../api/empleado'; // Importa la nueva función
+import { fetchProyectos } from '../api/proyecto';
+import Modal from '../components/Modal';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import '../css/TareaPage.css';
+import basura from '../assets/basura.png';
+import lapiz from '../assets/lapiz-crud.png';
+import usuario from '../assets/usuario.png';
+
+const TareaPage = () => {
+  const [tareas, setTareas] = useState([]);
+  const [currentTarea, setCurrentTarea] = useState({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
+  const [errors, setErrors] = useState({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [currentId, setCurrentId] = useState(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deleteTareaName, setDeleteTareaName] = useState('');
+  const [filtro, setFiltro] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [detailsTarea, setDetailsTarea] = useState(null);
+  const [empleados, setEmpleados] = useState([]);
+  const [empleadosInfo, setEmpleadosInfo] = useState({}); // Nueva variable para almacenar las fotos y nombres de los empleados
+  const [proyectos, setProyectos] = useState([]);
+
+  useEffect(() => {
+    loadTareas();
+    loadProyectos();
+  }, []);
+
+  const loadTareas = async () => {
+    const data = await fetchTareas();
+    setTareas(data);
+    const info = {};
+    for (const tarea of data) {
+      const empleado = await fetchEmpleadoById(tarea.EmpleadoID);
+      info[tarea.EmpleadoID] = {
+        nombre: `${empleado.NombrePila} ${empleado.ApellidoPat}`,
+        foto: empleado.Foto || usuario,
+      };
+    }
+    setEmpleadosInfo(info);
+  };
+
+  const loadProyectos = async () => {
+    const data = await fetchProyectos();
+    setProyectos(data);
+  };
+
+  const loadEmpleadosAsignados = async (proyectoId) => {
+    if (proyectoId) {
+      const data = await fetchEmpleadosByProyecto(proyectoId);
+      setEmpleados(data);
+    } else {
+      setEmpleados([]);
+    }
+  };
+
+  const handleCreate = async () => {
+    const { Descripcion, Estado, EmpleadoID, ProyectoID } = currentTarea;
+    if (!Descripcion || !Estado || !EmpleadoID || !ProyectoID) {
+      setErrors({
+        Descripcion: !Descripcion ? 'Este campo es requerido.' : '',
+        Estado: !Estado ? 'Este campo es requerido.' : '',
+        EmpleadoID: !EmpleadoID ? 'Este campo es requerido.' : '',
+        ProyectoID: !ProyectoID ? 'Este campo es requerido.' : '',
+      });
+      return;
+    }
+
+    await createTarea(currentTarea);
+    setCurrentTarea({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
+    setErrors({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
+    setIsModalOpen(false);
+    toast.success('Tarea creada correctamente.');
+    loadTareas();
+};
+
+  const handleUpdate = async () => {
+    const { Descripcion, Estado, EmpleadoID, ProyectoID } = currentTarea;
+    if (!Descripcion || !Estado || !EmpleadoID || !ProyectoID) {
+      setErrors({
+        Descripcion: !Descripcion ? 'Este campo es requerido.' : '',
+        Estado: !Estado ? 'Este campo es requerido.' : '',
+        EmpleadoID: !EmpleadoID ? 'Este campo es requerido.' : '',
+        ProyectoID: !ProyectoID ? 'Este campo es requerido.' : '',
+      });
+      return;
+    }
+
+    await updateTarea(currentId, currentTarea);
+    setCurrentTarea({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
+    setErrors({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
+    setIsModalOpen(false);
+    setIsEditing(false);
+    toast.success('Tarea actualizada correctamente.');
+    loadTareas();
+  };
+
+  const handleEdit = (tarea) => {
+    setCurrentTarea(tarea);
+    setCurrentId(tarea.TareaID);
+    setIsEditing(true);
+    setIsModalOpen(true);
+    loadEmpleadosAsignados(tarea.ProyectoID); // Cargar empleados asignados al proyecto
+  };
+
+  const handleDelete = (tarea) => {
+    setDeleteTareaName(tarea.Descripcion);
+    setCurrentId(tarea.TareaID);
+    setIsDeleteModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    await deleteTarea(currentId);
+    toast.success('Tarea eliminada correctamente.');
+    setIsDeleteModalOpen(false);
+    loadTareas();
+  };
+
+  const handleCloseModal = () => {
+    setCurrentTarea({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
+    setErrors({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
+    setIsModalOpen(false);
+    setIsEditing(false);
+  };
+
+  const handleCloseDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+  };
+
+  const handleDetails = (tarea) => {
+    setDetailsTarea(tarea);
+    setIsDetailsModalOpen(true);
+  };
+
+  const handleCloseDetailsModal = () => {
+    setIsDetailsModalOpen(false);
+    setDetailsTarea(null);
+  };
+
+  const handleFilterChange = (e) => {
+    setFiltro(e.target.value);
+  };
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const handleProyectoChange = (e) => {
+    const proyectoId = e.target.value;
+    setCurrentTarea({ ...currentTarea, ProyectoID: proyectoId });
+    loadEmpleadosAsignados(proyectoId); // Cargar empleados asignados al proyecto seleccionado
+  };
+
+  const getEmpleadoNombreCompleto = (empleadoID) => {
+    const info = empleadosInfo[empleadoID];
+    return info ? info.nombre : 'No definido';
+  };
+
+  const getEmpleadoFoto = (empleadoID) => {
+    const info = empleadosInfo[empleadoID];
+    return info ? info.foto : usuario;
+  };
+
+  const getProyectoNombre = (proyectoID) => {
+    const proyecto = proyectos.find(p => p.ProyectoID === proyectoID);
+    return proyecto ? proyecto.Nombre : 'No definido';
+  };
+
+  const filteredTareas = tareas.filter((tarea) => {
+    return (
+      tarea.TareaID.toString().includes(searchTerm) ||
+      tarea.Descripcion.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tarea.Estado.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      getEmpleadoNombreCompleto(tarea.EmpleadoID).toLowerCase().includes(searchTerm.toLowerCase()) ||
+      getProyectoNombre(tarea.ProyectoID).toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }).sort((a, b) => {
+    if (filtro === 'id') {
+      return a.TareaID - b.TareaID;
+    } else if (filtro === 'descripcion') {
+      return a.Descripcion.localeCompare(b.Descripcion);
+    } else if (filtro === 'estado') {
+      return a.Estado.localeCompare(b.Estado);
+    } else if (filtro === 'empleado') {
+      return getEmpleadoNombreCompleto(a.EmpleadoID).localeCompare(getEmpleadoNombreCompleto(b.EmpleadoID));
+    } else if (filtro === 'proyecto') {
+      return getProyectoNombre(a.ProyectoID).localeCompare(getProyectoNombre(b.ProyectoID));
+    } else {
+      return 0;
+    }
+  });
+
+  return (
+    <div className="tarea-container">
+      <ToastContainer />
+      <h1>Tareas</h1>
+      <div className="filter-container">
+        <div className="left">
+          <label htmlFor="filter">Filtrar por:</label>
+          <select id="filter" onChange={handleFilterChange} value={filtro}>
+            <option value="">Seleccionar filtro</option>
+            <option value="id">ID</option>
+            <option value="descripcion">Descripcion</option>
+            <option value="estado">Estado</option>
+            <option value="empleado">Empleado</option>
+            <option value="proyecto">Proyecto</option>
+          </select>
+        </div>
+        <div className="right">
+          <button className="nuevo-btn" onClick={() => setIsModalOpen(true)}>+ Nuevo</button>
+        </div>
+      </div>
+      <table className="tarea-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Empleado asignado</th>
+            <th>Proyecto</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredTareas.map((tarea) => {
+            const estadoClass = tarea.Estado === 'Por Hacer'
+              ? 'estado-por-hacer2'
+              : tarea.Estado === 'En Proceso'
+              ? 'estado-en-proceso2'
+              : tarea.Estado === 'Revision'
+              ? 'estado-revision2'
+              : tarea.Estado === 'Terminado'
+              ? 'estado-terminado2'
+              : '';
+            return (
+              <tr key={tarea.TareaID} onClick={() => handleDetails(tarea)}>
+                <td className="center"><strong>{tarea.TareaID}</strong></td>
+                <td className="center">{tarea.Descripcion}</td>
+                <td className="center">
+                  <span className={`estado-text2 ${estadoClass}`}>{tarea.Estado}</span>
+                </td>
+                <td className="center">
+                  <div className="empleado-info3">
+                    <img src={getEmpleadoFoto(tarea.EmpleadoID)} alt="Foto del empleado" className="empleado-foto3" />
+                    {getEmpleadoNombreCompleto(tarea.EmpleadoID)}
+                  </div>
+                </td>
+                <td className="center">{getProyectoNombre(tarea.ProyectoID)}</td>
+                <td className="actions-cell">
+                  <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(tarea); }}>
+                    <img src={lapiz} alt="Editar" />
+                  </button>
+                  <button className="delete-btn" onClick={(e) => { e.stopPropagation(); handleDelete(tarea); }}>
+                    <img src={basura} alt="Eliminar" />
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <Modal isOpen={isModalOpen} onClose={handleCloseModal}>
+        <h2>{isEditing ? 'Editar Tarea' : 'Agregar Tarea'}</h2>
+        <label>Descripción</label>
+        <input
+          type="text"
+          placeholder="Descripción"
+          value={currentTarea.Descripcion}
+          onChange={(e) => setCurrentTarea({ ...currentTarea, Descripcion: e.target.value })}
+        />
+        {errors.Descripcion && <div className="error-message">{errors.Descripcion}</div>}
+        <label>Estado</label>
+        {isEditing ? (
+          <select onChange={(e) => setCurrentTarea({ ...currentTarea, Estado: e.target.value })} value={currentTarea.Estado}>
+            <option value="">Seleccionar estado</option>
+            <option value="Por Hacer">Por Hacer</option>
+            <option value="En Proceso">En proceso</option>
+            <option value="Revision">Revision</option>
+            <option value="Terminado">Terminado</option>
+          </select>
+        ) : (
+          <input
+            type="text"
+            value="Por Hacer"
+            readOnly
+          />
+        )}
+        {errors.Estado && <div className="error-message">{errors.Estado}</div>}
+        <label>Empleado</label>
+        <select
+          value={currentTarea.EmpleadoID}
+          onChange={(e) => setCurrentTarea({ ...currentTarea, EmpleadoID: e.target.value })}
+        >
+          <option value="">Selecciona un empleado</option>
+          {empleados.map(empleado => (
+            <option key={empleado.EmpleadoID} value={empleado.EmpleadoID}>
+              {empleado.EmpleadoID}: {empleado.NombrePila} {empleado.ApellidoPat}
+            </option>
+          ))}
+        </select>
+        {errors.EmpleadoID && <div className="error-message">{errors.EmpleadoID}</div>}
+        <label>Proyecto</label>
+        <select
+          value={currentTarea.ProyectoID}
+          onChange={handleProyectoChange}
+        >
+          <option value="">Selecciona un proyecto</option>
+          {proyectos.map(proyecto => (
+            <option key={proyecto.ProyectoID} value={proyecto.ProyectoID}>
+              {proyecto.ProyectoID}: {proyecto.Nombre}
+            </option>
+          ))}
+        </select>
+        {errors.ProyectoID && <div className="error-message">{errors.ProyectoID}</div>}
+        <div className="modal-buttons">
+          <button className="cancel-btn" onClick={handleCloseModal}>Cancelar</button>
+          <button className="register-btn" onClick={isEditing ? handleUpdate : handleCreate}>
+            {isEditing ? 'Actualizar' : 'Registrar'}
+          </button>
+        </div>
+      </Modal>
+
+      <Modal isOpen={isDeleteModalOpen} onClose={handleCloseDeleteModal}>
+        <h2>Confirmar Eliminación</h2>
+        <p>¿Estás seguro que deseas eliminar la tarea: <strong>{deleteTareaName}</strong>?</p>
+        <div className="modal-buttons">
+          <button className="cancel-btn" onClick={handleCloseDeleteModal}>Cancelar</button>
+          <button className="register-btn" onClick={confirmDelete}>Eliminar</button>
+        </div>
+      </Modal>
+
+      <Modal isOpen={isDetailsModalOpen} onClose={handleCloseDetailsModal}>
+        <h2>Detalles de la Tarea</h2>
+        {detailsTarea && (
+          <>
+            <p><strong>ID:</strong> {detailsTarea.TareaID}</p>
+            <p><strong>Descripción:</strong> {detailsTarea.Descripcion}</p>
+            <p><strong>Estado:</strong> {detailsTarea.Estado}</p>
+            <p><strong>Empleado:</strong> {getEmpleadoNombreCompleto(detailsTarea.EmpleadoID)}</p>
+            <p><strong>Proyecto:</strong> {getProyectoNombre(detailsTarea.ProyectoID)}</p>
+          </>
+        )}
+        <div className="modal-buttons">
+          <button className="cancel-btn" onClick={handleCloseDetailsModal}>Cerrar</button>
+        </div>
+      </Modal>
+    </div>
+  );
+};
+
+export default TareaPage;

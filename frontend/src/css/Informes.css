@@ -1,0 +1,176 @@
+.informes-container {
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.filter-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  justify-content: space-between;
+}
+
+.filter-container .left {
+  display: flex;
+  align-items: center;
+}
+
+.filter-container .right {
+  display: flex;
+  align-items: center;
+}
+
+.filter-select {
+  margin-left: 10px;
+  padding: 10px;
+  border: 2px solid #000000;
+  border-radius: 15px;
+  outline: none;
+  font-size: 17px;
+  transition: border-color 0.3s;
+  background-color: #fff;
+  text-align: center;
+  height: 43px;
+  cursor: pointer;
+}
+
+.filter-select:focus {
+  border-color: #000000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.nuevo-btn {
+  background-color: #0D6AA7;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.nuevo-btn:hover {
+  background-color: #0a548c;
+}
+
+.informes-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: left;
+}
+
+.informe-card {
+  flex: 0 0 calc(33.333% - 20px);
+  box-sizing: border-box;
+  position: relative;
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid #ddd;
+  background-color: #ffffff;
+  height: 300px; 
+  overflow: hidden;
+}
+
+.informe-card:hover {
+  background-color: #f9f9f9;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+  .informe-card {
+    flex: 0 0 calc(50% - 20px); 
+    height: 300px; 
+  }
+}
+
+@media (max-width: 480px) {
+  .informe-card {
+    flex: 0 0 100%; 
+    height: 350px; 
+  }
+}
+
+.informe-card h2 {
+  margin-top: 0;
+}
+
+.titulo {
+  color: #0D6AA7;
+}
+
+.menu-btn {
+  background: none;
+  border: none;
+  font-size: 40px; 
+  cursor: pointer;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: #0a548c;
+}
+
+.menu {
+  position: absolute;
+  top: 30px;
+  right: 10px;
+  background: #007bff;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  color: #fff;
+  border-radius: 15px;
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: #fff;
+  font-weight: bolder;
+}
+
+.menu button:hover {
+  background-color: #274ccf;
+  border-radius: 10px;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.cancel-btn,
+.register-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+.cancel-btn:hover,
+.register-btn:hover {
+  background-color: #0056b3;
+}
+
+
+.button-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+

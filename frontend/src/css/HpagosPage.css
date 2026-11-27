@@ -1,0 +1,142 @@
+.hpagos-container {
+  padding: 20px;
+}
+
+.nuevo-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.nuevo-btn:hover {
+  background-color: #0056b3;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th, .table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+.table tr:hover {
+  background-color: #ddd;
+  cursor: pointer;
+}
+
+.table th {
+  background-color: #435665;
+  text-align: center;
+  color: #fff;
+}
+
+.employee-cell {
+  display: flex;
+  align-items: center;
+}
+
+.employee-cell img.avatar {
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  border-radius: 50%;
+}
+
+.filter-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  justify-content: space-between;
+}
+
+.filter-container .left, .filter-container .center, .filter-container .right {
+  display: flex;
+  align-items: center;
+}
+
+.filter-container .center {
+  flex-grow: 1;
+  justify-content: center;
+}
+
+.filter-container label {
+  font-weight: bold;
+  margin-right: 5px;
+}
+
+.filter-container select {
+  padding: 10px;
+  border: 2px solid #000000;
+  border-radius: 15px;
+  outline: none;
+  font-size: 17px;
+  transition: border-color 0.3s;
+  background-color: #fff;
+  text-align: center;
+  height: 43px;
+  cursor: pointer;
+}
+
+.filter-container select:focus {
+  border-color: #000000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.filter-container input[type="text"] {
+  padding: 10px;
+  border: 2px solid #050505;
+  border-radius: 20px;
+  outline: none;
+  transition: border-color 0.3s;
+  font-size: 20px;
+  width: 650px; 
+}
+
+.filter-container input[type="text"]:focus {
+  border-color: #000000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.week-button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 18px;
+  height: 50px;
+  font-weight: bolder; 
+  border-radius: 6px;
+  width: auto; 
+  text-align: center;
+  margin-bottom: 8px;
+  transition: background-color 0.3s;
+}
+
+.week-button:hover,
+.week-button.active {
+  background-color: #0056b3;
+}
+
+.weeks-container {
+  display: flex; 
+  flex-wrap: wrap;
+  gap: 5px; 
+  margin-bottom: 15px;
+}
+
+.delete-btn2{
+  background-color: #cf1414;
+  color: white;
+}
+
+.delete-btn2:hover{
+  background-color: #b30909;
+}
