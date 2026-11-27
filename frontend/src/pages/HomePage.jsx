@@ -35,7 +35,6 @@ const Home = () => {
 
   return (
     <main className="home-container empleados-container">
-      <h1 className="empleados-title">Inicio</h1>
       <section className="home-welcome">
         <h2>Bienvenido, <span className="name-home">{fullName}</span></h2>
         <p>Selecciona una opción para comenzar.</p>
