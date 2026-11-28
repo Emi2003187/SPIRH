@@ -8,6 +8,16 @@ import lapiz from '../assets/Lapiz.png';
 import cerrarSesionIcon from '../assets/cerrar-sesion.png';
 import { Link, useNavigate } from 'react-router-dom';
 import { fetchCredenciales, updateCredencialesEstado } from '../api/credenciales';
+import { fetchEmpleadoById } from '../api/empleado';
+import { SERVER_URL } from '../../../env';
+
+const getFotoUrl = (foto) => {
+  if (!foto) return usuario;
+  if (/^https?:\/\//i.test(foto)) {
+    return foto.replace(/^https?:\/\/localhost:8000/i, SERVER_URL);
+  }
+  return `${SERVER_URL}${foto.startsWith('/') ? '' : '/'}${foto}`;
+};
 
 const TopBar = () => {
   const [employee, setEmployee] = useState(null);
@@ -20,6 +30,14 @@ const TopBar = () => {
       if (storedEmployee) {
         const parsedEmployee = JSON.parse(storedEmployee);
         setEmployee(parsedEmployee);
+        if (parsedEmployee.EmpleadoID) {
+          fetchEmpleadoById(parsedEmployee.EmpleadoID)
+            .then((freshEmployee) => {
+              setEmployee(freshEmployee);
+              localStorage.setItem('employee', JSON.stringify(freshEmployee));
+            })
+            .catch((error) => console.error('Error actualizando el perfil:', error));
+        }
       } else {
         navigate('/login');
       }
@@ -77,9 +95,10 @@ const TopBar = () => {
       </div>
       <div className="user-info">
         <img
-          src={employee && employee.Foto ? employee.Foto : usuario}
+          src={getFotoUrl(employee?.Foto)}
           alt="User"
           className="user-avatar"
+          onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = usuario; }}
         />
         <span className="user-name">{credenciales.find(c => c.CredencialID === employee.Credenciales)?.Usuario || 'user'}</span>
         <img src={flecha} alt="Flecha" className="dropdown-icon" />
