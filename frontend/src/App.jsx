@@ -54,6 +54,7 @@ const AppContent = () => {
           <Route path="/empleados/PaisCrud" element={<PaisPageCrud />} />
           <Route path="/empleados/Horario" element={<HorarioPage />} />
           <Route path="/empleados/Asistencia" element={<Asistencia />} />
+          <Route path="/asistencias" element={<Asistencia />} />
           <Route path="/empleados/Roles" element={<Roles />} />
           <Route path="/empleados/Credenciales" element={<Credenciales/>} />
           <Route path="/administracion/permisos" element={<Roles />} />
