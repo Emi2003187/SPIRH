@@ -22,22 +22,23 @@ class CredencialesViewSet(viewsets.ModelViewSet):
 def login(request):
     identificador = request.data.get('Correo') or request.data.get('Usuario') or ''
     contrasena = request.data.get('Contrasena', '')
-    credencial = emp_Credenciales.objects.filter(
+    credenciales = emp_Credenciales.objects.filter(
         Q(Correo__iexact=identificador) | Q(Usuario__iexact=identificador)
-    ).first()
+    )
 
-    if not credencial or not contrasena:
+    if not credenciales.exists() or not contrasena:
         return Response({'error': 'Correo o contraseña incorrectos'}, status=status.HTTP_401_UNAUTHORIZED)
 
-    try:
-        password_match = bcrypt.checkpw(
-            contrasena.encode('utf-8'),
-            credencial.Contrasena.encode('utf-8')
-        )
-    except ValueError:
-        password_match = False
+    credencial = None
+    for candidata in credenciales:
+        try:
+            if bcrypt.checkpw(contrasena.encode('utf-8'), candidata.Contrasena.encode('utf-8')):
+                credencial = candidata
+                break
+        except (ValueError, TypeError):
+            continue
 
-    if not password_match:
+    if not credencial:
         return Response({'error': 'Correo o contraseña incorrectos'}, status=status.HTTP_401_UNAUTHORIZED)
 
     employee = emp_Empleado.objects.filter(Credenciales=credencial).first()
