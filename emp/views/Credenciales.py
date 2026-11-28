@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework import status
 from django.utils import timezone
+from django.db.models import Q
 import bcrypt
 
 class CredencialesViewSet(viewsets.ModelViewSet):
@@ -19,9 +20,11 @@ class CredencialesViewSet(viewsets.ModelViewSet):
 # LOGIN de credenciales del empleado
 @api_view(['POST'])
 def login(request):
-    correo = request.data.get('Correo', '')
+    identificador = request.data.get('Correo') or request.data.get('Usuario') or ''
     contrasena = request.data.get('Contrasena', '')
-    credencial = emp_Credenciales.objects.filter(Correo=correo).first()
+    credencial = emp_Credenciales.objects.filter(
+        Q(Correo__iexact=identificador) | Q(Usuario__iexact=identificador)
+    ).first()
 
     if not credencial or not contrasena:
         return Response({'error': 'Correo o contraseña incorrectos'}, status=status.HTTP_401_UNAUTHORIZED)

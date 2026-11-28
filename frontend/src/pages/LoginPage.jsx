@@ -60,12 +60,12 @@ const LoginPage = () => {
         <h2>Inicio de sesión</h2>
         <form onSubmit={handleLogin}>
           <div className="form-group">
-            <label htmlFor="email">Ingrese su correo</label>
+            <label htmlFor="email">Ingrese su correo o usuario</label>
             <img className="field-icon" src={nomuuser} alt="Icono de usuario" />
             <input
-              type="email"
+              type="text"
               id="email"
-              placeholder="Correo electrónico"
+              placeholder="Correo o usuario"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
