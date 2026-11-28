@@ -71,7 +71,11 @@ class AsistenciaViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['post'], url_path='qr/generar')
     def generar_qr(self, request):
-        """Genera un QR temporal para que los empleados registren asistencia."""
+        """Genera un QR temporal de entrada o salida."""
+        tipo = str(request.data.get('tipo', 'entrada')).lower().strip()
+        if tipo not in (emp_AsistenciaQR.TIPO_ENTRADA, emp_AsistenciaQR.TIPO_SALIDA):
+            return Response({'error': 'El tipo de QR debe ser entrada o salida'}, status=status.HTTP_400_BAD_REQUEST)
+
         try:
             duracion = max(1, min(int(request.data.get('duracion_minutos', 5)), 60))
         except (TypeError, ValueError):
@@ -79,10 +83,12 @@ class AsistenciaViewSet(viewsets.ModelViewSet):
 
         now = timezone.now()
         qr_session = emp_AsistenciaQR.objects.create(
+            Tipo=tipo,
             ExpiraEn=now + timedelta(minutes=duracion),
         )
         payload = {
             'tipo': 'asistencia',
+            'accion': tipo,
             'token': str(qr_session.Token),
             'api': 'https://api-spirh.solucionesspi.com',
         }
@@ -93,6 +99,7 @@ class AsistenciaViewSet(viewsets.ModelViewSet):
 
         return Response({
             'qr_id': qr_session.QRID,
+            'accion': tipo,
             'token': str(qr_session.Token),
             'qr_data': qr_data,
             'qr_image': f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('ascii')}",
@@ -103,7 +110,7 @@ class AsistenciaViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['post'], url_path='qr/registrar')
     def registrar_por_qr(self, request):
-        """Registra entrada en el primer escaneo y salida en el segundo."""
+        """Registra la acción indicada por el QR de entrada o salida."""
         token = request.data.get('token') or request.data.get('Token')
         empleado_id = request.data.get('Empleado_id') or request.data.get('Empleado')
         if not token or not empleado_id:
@@ -127,7 +134,10 @@ class AsistenciaViewSet(viewsets.ModelViewSet):
             Empleado=empleado,
         ).first()
 
-        if asistencia is None:
+        if qr_session.Tipo == emp_AsistenciaQR.TIPO_ENTRADA:
+            if asistencia is not None:
+                return Response({'error': 'La entrada de hoy ya fue registrada'}, status=status.HTTP_400_BAD_REQUEST)
+
             estado = 'Presente'
             horario = empleado.Horario
             if horario and horario.HoraEntrada:
@@ -150,8 +160,10 @@ class AsistenciaViewSet(viewsets.ModelViewSet):
                 'asistencia': AsistenciaSerializer(asistencia).data,
             }, status=status.HTTP_201_CREATED)
 
+        if asistencia is None:
+            return Response({'error': 'Primero debes registrar tu entrada'}, status=status.HTTP_400_BAD_REQUEST)
         if asistencia.HoraSalida:
-            return Response({'error': 'La entrada y salida de hoy ya fueron registradas'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'La salida de hoy ya fue registrada'}, status=status.HTTP_400_BAD_REQUEST)
 
         asistencia.HoraSalida = now.time().replace(tzinfo=None)
         asistencia.save(update_fields=['HoraSalida'])

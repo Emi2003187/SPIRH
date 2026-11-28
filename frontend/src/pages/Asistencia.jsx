@@ -185,10 +185,10 @@ const AsistenciasPage = () => {
     setExpandedWeekIndex(prevIndex => prevIndex === index ? null : index);
   };
 
-  const handleGenerateQR = async () => {
+  const handleGenerateQR = async (tipo) => {
     setQrLoading(true);
     try {
-      const data = await generarAsistenciaQR(5);
+      const data = await generarAsistenciaQR(tipo, 5);
       setQrData(data);
     } catch (error) {
       toast.error(error.message);
@@ -227,9 +227,14 @@ const AsistenciasPage = () => {
       <ToastContainer />
       <div className="asistencia-header">
         <h1>Asistencias</h1>
-        <button className="qr-generate-btn" onClick={handleGenerateQR} disabled={qrLoading}>
-          {qrLoading ? 'Generando...' : 'Generar QR'}
-        </button>
+        <div className="qr-actions">
+          <button className="qr-generate-btn entry" onClick={() => handleGenerateQR('entrada')} disabled={qrLoading}>
+            {qrLoading ? 'Generando...' : 'QR de entrada'}
+          </button>
+          <button className="qr-generate-btn exit" onClick={() => handleGenerateQR('salida')} disabled={qrLoading}>
+            {qrLoading ? 'Generando...' : 'QR de salida'}
+          </button>
+        </div>
       </div>
       <div className="weeks-container">
         {sortedWeekLabels.map((weekLabel, index) => (
@@ -350,8 +355,8 @@ const AsistenciasPage = () => {
 
       {qrData && (
         <Modal isOpen={Boolean(qrData)} onClose={() => setQrData(null)}>
-          <h2>Registro de asistencia</h2>
-          <p className="qr-help-text">Muestra este código para que los empleados registren su entrada o salida.</p>
+          <h2>QR de {qrData.accion === 'salida' ? 'salida' : 'entrada'}</h2>
+          <p className="qr-help-text">Muestra este código para registrar la {qrData.accion === 'salida' ? 'salida' : 'entrada'} del empleado.</p>
           <img className="attendance-qr-image" src={qrData.qr_image} alt="Código QR para registrar asistencia" />
           <p className="qr-expiration">Válido hasta: {new Date(qrData.expira_en).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</p>
           <button onClick={() => setQrData(null)}>Cerrar</button>

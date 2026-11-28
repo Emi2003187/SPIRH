@@ -15,10 +15,10 @@ export default function ScanScreen() {
   const handleScan = async ({ data }: { data: string }) => {
     if (scanned || processing || !employee) return; setScanned(true); setProcessing(true);
     try {
-      const payload = JSON.parse(data); const token = payload.token;
-      if (!token || payload.tipo !== 'asistencia') throw new Error('Este código no pertenece a SPI RH.');
-      const response = await apiFetch<RegisterResponse>('/emp/asistencia/qr/registrar/', { method: 'POST', body: JSON.stringify({ token, Empleado_id: employee.EmpleadoID }) });
-      Alert.alert('Asistencia registrada', response.estado ? `${response.mensaje}. Estado: ${response.estado}.` : response.mensaje, [{ text: 'Continuar', onPress: () => { setScanned(false); setProcessing(false); } }]);
+      const payload = JSON.parse(data); const token = payload.token; const accion = payload.accion;
+      if (!token || payload.tipo !== 'asistencia' || !['entrada', 'salida'].includes(accion)) throw new Error('Este código no pertenece a SPI RH o no indica una acción válida.');
+      const response = await apiFetch<RegisterResponse>('/emp/asistencia/qr/registrar/', { method: 'POST', body: JSON.stringify({ token, accion, Empleado_id: employee.EmpleadoID }) });
+      Alert.alert('Asistencia registrada', response.estado ? `${response.mensaje}. Estado: ${response.estado}.` : response.mensaje, [{ text: 'Continuar', onPress: () => router.back() }]);
     } catch (error) { Alert.alert('No se pudo registrar', error instanceof Error ? error.message : 'Código inválido.', [{ text: 'Reintentar', onPress: () => { setScanned(false); setProcessing(false); } }]); }
   };
   if (!permission) return <Screen><Text style={typography.subhead}>Preparando cámara...</Text></Screen>;

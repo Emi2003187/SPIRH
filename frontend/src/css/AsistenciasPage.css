@@ -30,6 +30,20 @@
   background: #11738f;
 }
 
+.qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.qr-generate-btn.exit {
+  background: #477f89;
+}
+
+.qr-generate-btn.exit:hover {
+  background: #35656d;
+}
+
 .qr-generate-btn:disabled {
   opacity: 0.65;
   cursor: wait;
