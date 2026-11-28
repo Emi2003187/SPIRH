@@ -56,13 +56,43 @@
   
 }
 
-.form-group img {
+.form-group > .field-icon {
   position: absolute;
   left: 10px;
   top: 68%;
   transform: translateY(-50%);
   width: 30px; 
   height: 30px; 
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 68%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: rgba(13, 106, 167, 0.12);
+}
+
+.password-toggle img {
+  position: static;
+  width: 22px;
+  height: 22px;
+  transform: none;
+}
+
+#password {
+  padding-right: 52px;
 }
 
 .form-group a {

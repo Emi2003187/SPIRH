@@ -3,14 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { SERVER_URL } from '../../../env';
 import axios from 'axios';
 import '../css/LoginPage.css';
-import logo from '../assets/Logo.jpeg';
+import logo from '../assets/spi-rh.png';
 import candado from '../assets/candado.png';
 import nomuuser from '../assets/nomuser.png';
+import ojo from '../assets/ojo.png';
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [welcomeMessage, setWelcomeMessage] = useState('');
 
@@ -70,14 +72,22 @@ const LoginPage = () => {
           </div>
           <div className="form-group">
             <label htmlFor="password">Ingrese su contraseña</label>
-            <img src={candado} alt="Icono de candado" />
+            <img className="field-icon" src={candado} alt="Icono de candado" />
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               id="password"
               placeholder="Contraseña"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            <button
+              type="button"
+              className="password-toggle"
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              onClick={() => setShowPassword((visible) => !visible)}
+            >
+              <img src={ojo} alt="" />
+            </button>
           </div>
           {error && <div className="error-message">{error}</div>}
           <button type="submit">Iniciar Sesión</button>
