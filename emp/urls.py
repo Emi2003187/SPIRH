@@ -29,5 +29,7 @@ urlpatterns = [
     re_path('profile', profile),
     path('asistencia/registrar_entrada/', AsistenciaViewSet.as_view({'post': 'registrar_entrada'}), name='registrar_entrada'),
     path('asistencia/registrar_salida/', AsistenciaViewSet.as_view({'post': 'registrar_salida'}), name='registrar_salida'),
+    path('asistencia/qr/generar/', AsistenciaViewSet.as_view({'post': 'generar_qr'}), name='generar_qr'),
+    path('asistencia/qr/registrar/', AsistenciaViewSet.as_view({'post': 'registrar_por_qr'}), name='registrar_por_qr'),
 ]
 

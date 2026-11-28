@@ -45,3 +45,29 @@ export const deleteAsistencia = async (id) => {
   });
   return response.status;
 };
+
+export const generarAsistenciaQR = async (duracionMinutos = 5) => {
+  const response = await fetch(`${BASE_URL}qr/generar/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ duracion_minutos: duracionMinutos }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'No se pudo generar el código QR');
+  return data;
+};
+
+export const registrarAsistenciaQR = async (token, empleadoId) => {
+  const response = await fetch(`${BASE_URL}qr/registrar/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ token, Empleado_id: empleadoId }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'No se pudo registrar la asistencia');
+  return data;
+};

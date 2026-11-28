@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fetchAsistencias, createAsistencia, updateAsistencia, deleteAsistencia } from '../api/Asistencias';
+import { fetchAsistencias, createAsistencia, updateAsistencia, deleteAsistencia, generarAsistenciaQR } from '../api/Asistencias';
 import { fetchEmpleados } from '../api/empleado';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
@@ -34,6 +34,8 @@ const AsistenciasPage = () => {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedAsistencia, setSelectedAsistencia] = useState(null);
   const [expandedWeekIndex, setExpandedWeekIndex] = useState(null);
+  const [qrData, setQrData] = useState(null);
+  const [qrLoading, setQrLoading] = useState(false);
 
   useEffect(() => {
     loadAsistencias();
@@ -183,6 +185,18 @@ const AsistenciasPage = () => {
     setExpandedWeekIndex(prevIndex => prevIndex === index ? null : index);
   };
 
+  const handleGenerateQR = async () => {
+    setQrLoading(true);
+    try {
+      const data = await generarAsistenciaQR(5);
+      setQrData(data);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
   const groupAsistenciasByWeek = (asistencias) => {
     const weeks = {};
     asistencias.forEach((asistencia) => {
@@ -211,7 +225,12 @@ const AsistenciasPage = () => {
   return (
     <div className="asistencia-container">
       <ToastContainer />
-      <h1>Asistencias</h1>
+      <div className="asistencia-header">
+        <h1>Asistencias</h1>
+        <button className="qr-generate-btn" onClick={handleGenerateQR} disabled={qrLoading}>
+          {qrLoading ? 'Generando...' : 'Generar QR'}
+        </button>
+      </div>
       <div className="weeks-container">
         {sortedWeekLabels.map((weekLabel, index) => (
           <button
@@ -326,6 +345,16 @@ const AsistenciasPage = () => {
           <p><strong>Estado:</strong> {selectedAsistencia.Estado}</p>
           <p><strong>Empleado:</strong> {empleados.find(empleado => empleado.EmpleadoID === selectedAsistencia.Empleado)?.NombrePila}</p>
           <button onClick={handleCloseDetailModal}>Cerrar</button>
+        </Modal>
+      )}
+
+      {qrData && (
+        <Modal isOpen={Boolean(qrData)} onClose={() => setQrData(null)}>
+          <h2>Registro de asistencia</h2>
+          <p className="qr-help-text">Muestra este código para que los empleados registren su entrada o salida.</p>
+          <img className="attendance-qr-image" src={qrData.qr_image} alt="Código QR para registrar asistencia" />
+          <p className="qr-expiration">Válido hasta: {new Date(qrData.expira_en).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</p>
+          <button onClick={() => setQrData(null)}>Cerrar</button>
         </Modal>
       )}
     </div>
