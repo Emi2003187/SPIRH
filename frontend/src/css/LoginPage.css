@@ -9,9 +9,22 @@
 }
 
 .login-logo img {
-  max-width: 400px; 
+  width: 220px;
+  max-width: 80%;
   height: auto;
-  margin-right: 50px; 
+  margin: 0;
+  object-fit: contain;
+}
+
+.login-logo {
+  width: 400px;
+  height: 300px;
+  margin-right: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #24566A;
 }
 
 .login-form {

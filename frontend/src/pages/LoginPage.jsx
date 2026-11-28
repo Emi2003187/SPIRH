@@ -61,7 +61,7 @@ const LoginPage = () => {
         <form onSubmit={handleLogin}>
           <div className="form-group">
             <label htmlFor="email">Ingrese su correo</label>
-            <img src={nomuuser} alt="Icono de usuario" />
+            <img className="field-icon" src={nomuuser} alt="Icono de usuario" />
             <input
               type="email"
               id="email"
