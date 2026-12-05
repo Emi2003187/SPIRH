@@ -334,4 +334,282 @@
   .pdf-content .evaluacion-value {
     text-align: right;
   }
+
+  /* Formato de constancia para el PDF de evaluaciones. */
+  .pdf-constancia {
+    width: 760px;
+    min-height: 1080px;
+    padding: 28px;
+    box-sizing: border-box;
+    background: #f4f8f9;
+    color: #25333d;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .constancia-frame {
+    position: relative;
+    min-height: 1024px;
+    padding: 42px 46px 30px;
+    box-sizing: border-box;
+    border: 2px solid #1e6678;
+    background: #ffffff;
+  }
+
+  .constancia-frame::before,
+  .constancia-frame::after {
+    position: absolute;
+    content: '';
+    width: 42px;
+    height: 42px;
+    border-color: #20a3bd;
+    border-style: solid;
+  }
+
+  .constancia-frame::before {
+    top: 12px;
+    left: 12px;
+    border-width: 3px 0 0 3px;
+  }
+
+  .constancia-frame::after {
+    right: 12px;
+    bottom: 12px;
+    border-width: 0 3px 3px 0;
+  }
+
+  .constancia-header {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .constancia-header img {
+    display: block;
+    width: 172px;
+    height: auto;
+  }
+
+  .constancia-institution {
+    flex: 1;
+    text-align: center;
+  }
+
+  .constancia-kicker {
+    color: #1d5366;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+  }
+
+  .constancia-address {
+    max-width: 390px;
+    margin: 10px auto 0;
+    color: #6d7f87;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .constancia-rule {
+    height: 3px;
+    margin: 28px 0 16px;
+    background: linear-gradient(90deg, #1e6678 0%, #20a3bd 55%, #d9e8eb 100%);
+  }
+
+  .constancia-place {
+    color: #60747c;
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .constancia-heading {
+    margin: 52px 0 32px;
+    text-align: center;
+  }
+
+  .constancia-eyebrow,
+  .constancia-section-label {
+    color: #168aa5;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+  }
+
+  .constancia-heading h1 {
+    margin: 12px 0 8px;
+    color: #183a47;
+    font-size: 42px;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
+  .constancia-heading-line {
+    width: 74px;
+    height: 4px;
+    margin: 0 auto 12px;
+    border-radius: 3px;
+    background: #20a3bd;
+  }
+
+  .constancia-heading h2 {
+    margin: 0;
+    color: #4d6872;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .constancia-intro {
+    margin: 0 0 12px;
+    color: #64777e;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  .constancia-person {
+    padding: 0 20px 12px;
+    border-bottom: 1px solid #b9d5dc;
+    color: #183a47;
+    font-size: 25px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .constancia-body {
+    max-width: 560px;
+    margin: 18px auto 26px;
+    color: #586d75;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .constancia-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0 0 28px;
+    padding: 18px 22px;
+    border-left: 5px solid #168aa5;
+    background: #eef6f8;
+  }
+
+  .constancia-result-label {
+    color: #526e77;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .constancia-score {
+    color: #168aa5;
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  .constancia-score span {
+    color: #71858b;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  .constancia-status {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #d9f3e7;
+    color: #18794e;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .constancia-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 18px 0;
+    border-top: 1px solid #d6e5e8;
+    border-bottom: 1px solid #d6e5e8;
+  }
+
+  .constancia-details div {
+    min-width: 0;
+  }
+
+  .constancia-details span {
+    display: block;
+    margin-bottom: 7px;
+    color: #71858b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .constancia-details strong {
+    display: block;
+    color: #334b55;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .constancia-observations {
+    min-height: 78px;
+    margin-top: 26px;
+    padding: 16px 18px;
+    border: 1px solid #d6e5e8;
+    background: #fbfdfd;
+  }
+
+  .constancia-observations p {
+    margin: 9px 0 0;
+    color: #536a73;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .constancia-closing {
+    margin: 28px 0 34px;
+    color: #586d75;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .constancia-signatures {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 54px;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .constancia-signature-line {
+    margin-bottom: 10px;
+    border-top: 1px solid #6f838a;
+  }
+
+  .constancia-signature strong,
+  .constancia-signature span {
+    display: block;
+  }
+
+  .constancia-signature strong {
+    color: #334b55;
+    font-size: 12px;
+  }
+
+  .constancia-signature span {
+    margin-top: 4px;
+    color: #7a8b90;
+    font-size: 10px;
+  }
+
+  .constancia-footer {
+    margin-top: 42px;
+    color: #8a9a9f;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
   

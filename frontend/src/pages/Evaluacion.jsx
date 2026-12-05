@@ -248,38 +248,75 @@ const Evaluacion = () => {
   const generatePDF = async (evaluacion) => {
     const empleado = await fetchEmpleadoById(evaluacion.EmpleadoID);
     const evaluador = await fetchEmpleadoById(evaluacion.EvaluadorID);
-    
+    const empleadoNombre = `${empleado?.NombrePila || ''} ${empleado?.ApellidoPat || ''} ${empleado?.ApellidoMat || ''}`.trim();
+    const evaluadorNombre = `${evaluador?.NombrePila || ''} ${evaluador?.ApellidoPat || ''} ${evaluador?.ApellidoMat || ''}`.trim();
+    const escapeHtml = (value) => String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+
     const element = document.createElement('div');
     element.innerHTML = `
-      <div class="pdf-content">
-        <div class="header">
-          <img src="${logo}" alt="Logo">
-          <div class="header-text">
-            <h1><center>Sistema de Gestión de Recursos Humanos</center></h1>
-            <p><center>Carretera Libre Tijuana-Tecate Km. 10, Fracc. El Refugio, C.P. 22253</center></p>
-            <br>
-            <br>
-            <p class="fecha">Tijuana, Baja California, a ${formatFecha(evaluacion.Fecha)}</p>
-          </div>
+      <div class="pdf-constancia">
+        <div class="constancia-frame">
+          <header class="constancia-header">
+            <img src="${logo}" alt="SPI RH">
+            <div class="constancia-institution">
+              <div class="constancia-kicker">SISTEMA DE GESTIÓN DE RECURSOS HUMANOS</div>
+              <div class="constancia-address">Carretera Libre Tijuana-Tecate Km. 10, Fracc. El Refugio, C.P. 22253</div>
+            </div>
+          </header>
+
+          <div class="constancia-rule"></div>
+          <div class="constancia-place">Tijuana, Baja California, a ${escapeHtml(formatFecha(evaluacion.Fecha))}</div>
+
+          <section class="constancia-heading">
+            <div class="constancia-eyebrow">DOCUMENTO INSTITUCIONAL</div>
+            <h1>CONSTANCIA</h1>
+            <div class="constancia-heading-line"></div>
+            <h2>DE EVALUACIÓN DE DESEMPEÑO</h2>
+          </section>
+
+          <p class="constancia-intro">Por medio de la presente se hace constar que</p>
+          <div class="constancia-person">${escapeHtml(empleadoNombre || 'La persona colaboradora')}</div>
+          <p class="constancia-body">participó en el proceso de evaluación de desempeño correspondiente, demostrando el cumplimiento del seguimiento administrativo establecido por la organización.</p>
+
+          <section class="constancia-result">
+            <div class="constancia-result-label">RESULTADO OBTENIDO</div>
+            <div class="constancia-score">${escapeHtml(Number(evaluacion.Calificacion || 0).toFixed(2))}<span>/ 10</span></div>
+            <div class="constancia-status">${escapeHtml(evaluacion.Estado || 'Completada')}</div>
+          </section>
+
+          <section class="constancia-details">
+            <div><span>Fecha de evaluación</span><strong>${escapeHtml(formatFecha(evaluacion.Fecha))}</strong></div>
+            <div><span>Horario</span><strong>${escapeHtml(evaluacion.Hora)}</strong></div>
+            <div><span>Evaluador</span><strong>${escapeHtml(evaluadorNombre || 'Responsable de evaluación')}</strong></div>
+          </section>
+
+          <section class="constancia-observations">
+            <div class="constancia-section-label">OBSERVACIONES</div>
+            <p>${escapeHtml(evaluacion.Comentarios || 'Sin observaciones adicionales.')}</p>
+          </section>
+
+          <p class="constancia-closing">Se expide la presente constancia para los fines administrativos correspondientes.</p>
+
+          <section class="constancia-signatures">
+            <div class="constancia-signature">
+              <div class="constancia-signature-line"></div>
+              <strong>${escapeHtml(evaluadorNombre || 'Evaluador')}</strong>
+              <span>Responsable de evaluación</span>
+            </div>
+            <div class="constancia-signature">
+              <div class="constancia-signature-line"></div>
+              <strong>Recursos Humanos</strong>
+              <span>Sistema de Gestión de Recursos Humanos</span>
+            </div>
+          </section>
+
+          <footer class="constancia-footer">SPI RH · Gestión de personas y desarrollo organizacional</footer>
         </div>
-        <br>
-        <br>
-        <br>
-        <h2>Evaluación</h2>
-        <br>
-        <br>
-        <br>
-        <p><strong>Evaluacion no. ${evaluacion.EvaluacionID}</strong></p>
-        <p><strong>Fecha de la evaluacion:</strong> ${formatFecha(evaluacion.Fecha)}</p>
-        <p><strong>Hora de la evaluacion:</strong> ${evaluacion.Hora}</p>
-        <p><strong>Descripción:</strong></p>
-        <p>${evaluacion.Descripcion}</p>
-        <p><strong>Empleado Evaluado:</strong> ${empleado.NombrePila} ${empleado.ApellidoPat} ${empleado.ApellidoMat}</p>
-        <p><strong>Estado:</strong> ${evaluacion.Estado}</p>
-        <p><strong>Calificación obtenida:</strong> ${evaluacion.Calificacion}</p>
-        <p><strong>Evaluador:</strong> ${evaluador.NombrePila} ${evaluador.ApellidoPat} ${evaluador.ApellidoMat}</p>
-        <p><strong>Comentarios:</strong></p>
-        <p>${evaluacion.Comentarios}</p>
       </div>
     `;
 
@@ -288,8 +325,9 @@ const Evaluacion = () => {
       .set({
         margin: 1,
         filename: 'evaluacion.pdf',
-        html2canvas: { scale: 2 },
-        jsPDF: { orientation: 'portrait' }
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'pt', format: 'a4', orientation: 'portrait' }
       })
       .save();
   };
