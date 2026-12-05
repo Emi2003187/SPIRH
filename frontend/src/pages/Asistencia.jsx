@@ -1,132 +1,171 @@
-import React, { useEffect, useState } from 'react';
-import { fetchAsistencias, createAsistencia, updateAsistencia, deleteAsistencia, generarAsistenciaQR } from '../api/Asistencias';
-import { fetchEmpleados } from '../api/empleado';
-import Modal from '../components/Modal';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
-import { startOfWeek, endOfWeek, format, parseISO } from 'date-fns';
-import 'react-toastify/dist/ReactToastify.css';
-import '../css/AsistenciasPage.css';
+import { createAsistencia, deleteAsistencia, fetchAsistencias, updateAsistencia } from '../api/Asistencias';
+import { fetchEmpleados } from '../api/empleado';
+import { SERVER_URL } from '../../../env';
+import Modal from '../components/Modal';
+import usuario from '../assets/usuario.png';
 import basura from '../assets/basura.png';
 import lapiz from '../assets/lapiz-crud.png';
+import 'react-toastify/dist/ReactToastify.css';
+import '../css/AsistenciasPage.css';
+
+const emptyAsistencia = {
+  Fecha: '',
+  HoraLlegada: '',
+  HoraSalida: '',
+  Estado: '',
+  Empleado: '',
+};
+
+const normalize = (value) => String(value || '').toLocaleLowerCase('es-MX').trim();
+
+const getEmployeeName = (empleado) => (
+  [empleado?.NombrePila, empleado?.ApellidoPat, empleado?.ApellidoMat]
+    .filter(Boolean)
+    .join(' ')
+    .trim() || `Empleado ${empleado?.EmpleadoID || ''}`
+);
+
+const getLocalDate = () => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+
+const formatDate = (date) => {
+  if (!date) return 'Sin fecha';
+  return new Date(`${date}T00:00:00`).toLocaleDateString('es-MX', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
+const formatTime = (time) => (time ? String(time).slice(0, 5) : 'Pendiente');
+
+const getPhotoUrl = (foto) => {
+  if (!foto) return usuario;
+  if (/^https?:\/\//i.test(foto)) {
+    return foto.replace(/^https?:\/\/localhost:8000/i, SERVER_URL);
+  }
+  return `${SERVER_URL}${foto.startsWith('/') ? '' : '/'}${foto}`;
+};
+
+const sortByRecent = (first, second) => {
+  const firstKey = `${first.Fecha || ''} ${first.HoraLlegada || ''}`;
+  const secondKey = `${second.Fecha || ''} ${second.HoraLlegada || ''}`;
+  return secondKey.localeCompare(firstKey);
+};
 
 const AsistenciasPage = () => {
+  const navigate = useNavigate();
   const [asistencias, setAsistencias] = useState([]);
   const [empleados, setEmpleados] = useState([]);
-  const [currentAsistencia, setCurrentAsistencia] = useState({
-    Fecha: '',
-    HoraLlegada: '',
-    HoraSalida: '',
-    Estado: '',
-    Empleado: ''
-  });
-  const [errors, setErrors] = useState({
-    Fecha: '',
-    HoraLlegada: '',
-    HoraSalida: '',
-    Estado: '',
-    Empleado: ''
-  });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('Todos');
+  const [expandedEmpleadoId, setExpandedEmpleadoId] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [currentAsistencia, setCurrentAsistencia] = useState(emptyAsistencia);
+  const [errors, setErrors] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentId, setCurrentId] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteAsistenciaName, setDeleteAsistenciaName] = useState('');
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const [selectedAsistencia, setSelectedAsistencia] = useState(null);
-  const [expandedWeekIndex, setExpandedWeekIndex] = useState(null);
-  const [qrData, setQrData] = useState(null);
-  const [qrLoading, setQrLoading] = useState(false);
 
   useEffect(() => {
-    loadAsistencias();
-    loadEmpleados();
+    loadData();
   }, []);
 
-  const loadAsistencias = async () => {
-    const data = await fetchAsistencias();
-    const sortedData = data.sort((a, b) => new Date(b.Fecha) - new Date(a.Fecha));
-    setAsistencias(sortedData);
-  };
-
-  const loadEmpleados = async () => {
-    const data = await fetchEmpleados();
-    setEmpleados(data);
-  };
-
-  const handleCreate = async () => {
-    const { Fecha, HoraLlegada, HoraSalida, Estado, Empleado } = currentAsistencia;
-    if (!Fecha || !HoraLlegada || !HoraSalida || !Estado || !Empleado) {
-      setErrors({
-        Fecha: !Fecha ? "Este campo es requerido." : '',
-        HoraLlegada: !HoraLlegada ? "Este campo es requerido." : '',
-        HoraSalida: !HoraSalida ? "Este campo es requerido." : '',
-        Estado: !Estado ? "Este campo es requerido." : '',
-        Empleado: !Empleado ? "Este campo es requerido." : '',
-      });
-      return;
+  const loadData = async () => {
+    setIsLoading(true);
+    try {
+      const [asistenciasData, empleadosData] = await Promise.all([
+        fetchAsistencias(),
+        fetchEmpleados(),
+      ]);
+      setAsistencias([...asistenciasData].sort(sortByRecent));
+      setEmpleados(empleadosData);
+    } catch (error) {
+      console.error('Error cargando el panel de asistencias:', error);
+      toast.error('No se pudieron cargar las asistencias.');
+    } finally {
+      setIsLoading(false);
     }
-
-    await createAsistencia(currentAsistencia);
-    setCurrentAsistencia({
-      Fecha: '',
-      HoraLlegada: '',
-      HoraSalida: '',
-      Estado: '',
-      Empleado: ''
-    });
-    setErrors({
-      Fecha: '',
-      HoraLlegada: '',
-      HoraSalida: '',
-      Estado: '',
-      Empleado: ''
-    });
-    setIsModalOpen(false);
-    toast.success('Asistencia creada correctamente.');
-    loadAsistencias();
   };
 
-  const handleUpdate = async () => {
-    const { Fecha, HoraLlegada, HoraSalida, Estado, Empleado } = currentAsistencia;
-    if (!Fecha || !HoraLlegada || !HoraSalida || !Estado || !Empleado) {
-      setErrors({
-        Fecha: !Fecha ? "Este campo es requerido." : '',
-        HoraLlegada: !HoraLlegada ? "Este campo es requerido." : '',
-        HoraSalida: !HoraSalida ? "Este campo es requerido." : '',
-        Estado: !Estado ? "Este campo es requerido." : '',
-        Empleado: !Empleado ? "Este campo es requerido." : '',
-      });
-      return;
-    }
+  const recordsForEmployee = (empleadoId) => asistencias
+    .filter((asistencia) => Number(asistencia.Empleado) === Number(empleadoId))
+    .sort(sortByRecent);
 
-    await updateAsistencia(currentId, currentAsistencia);
-    setCurrentAsistencia({
-      Fecha: '',
-      HoraLlegada: '',
-      HoraSalida: '',
-      Estado: '',
-      Empleado: ''
-    });
-    setErrors({
-      Fecha: '',
-      HoraLlegada: '',
-      HoraSalida: '',
-      Estado: '',
-      Empleado: ''
-    });
-    setIsModalOpen(false);
+  const latestRecordForEmployee = (empleadoId) => recordsForEmployee(empleadoId)[0];
+
+  const filteredEmployees = empleados.filter((empleado) => {
+    const term = normalize(searchTerm);
+    const name = normalize(getEmployeeName(empleado));
+    const id = String(empleado.EmpleadoID || '');
+    const matchesSearch = !term || name.includes(term) || id.includes(term);
+    const latest = latestRecordForEmployee(empleado.EmpleadoID);
+    const matchesStatus = statusFilter === 'Todos' || latest?.Estado === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const today = getLocalDate();
+  const todayRecords = asistencias.filter((asistencia) => asistencia.Fecha === today);
+  const presentToday = todayRecords.filter((asistencia) => ['Presente', 'Tarde'].includes(asistencia.Estado)).length;
+  const pendingExit = todayRecords.filter((asistencia) => !asistencia.HoraSalida).length;
+
+  const resetForm = () => {
+    setCurrentAsistencia({ ...emptyAsistencia });
+    setErrors({});
+    setCurrentId(null);
     setIsEditing(false);
-    toast.success('Asistencia actualizada correctamente.');
-    loadAsistencias();
+  };
+
+  const validateForm = () => {
+    const nextErrors = {};
+    ['Fecha', 'HoraLlegada', 'Estado', 'Empleado'].forEach((field) => {
+      if (!currentAsistencia[field]) nextErrors[field] = 'Este campo es requerido.';
+    });
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleSave = async () => {
+    if (!validateForm()) return;
+
+    const payload = {
+      ...currentAsistencia,
+      HoraSalida: currentAsistencia.HoraSalida || null,
+    };
+
+    try {
+      if (isEditing) {
+        await updateAsistencia(currentId, payload);
+        toast.success('Asistencia actualizada correctamente.');
+      } else {
+        await createAsistencia(payload);
+        toast.success('Asistencia creada correctamente.');
+      }
+      setIsModalOpen(false);
+      resetForm();
+      await loadData();
+    } catch (error) {
+      console.error('Error guardando asistencia:', error);
+      toast.error('No se pudo guardar la asistencia.');
+    }
   };
 
   const handleEdit = (asistencia) => {
     setCurrentAsistencia({
-      Fecha: asistencia.Fecha,
-      HoraLlegada: asistencia.HoraLlegada,
-      HoraSalida: asistencia.HoraSalida,
-      Estado: asistencia.Estado,
-      Empleado: asistencia.Empleado 
+      Fecha: asistencia.Fecha || '',
+      HoraLlegada: asistencia.HoraLlegada ? String(asistencia.HoraLlegada).slice(0, 5) : '',
+      HoraSalida: asistencia.HoraSalida ? String(asistencia.HoraSalida).slice(0, 5) : '',
+      Estado: asistencia.Estado || '',
+      Empleado: asistencia.Empleado || '',
     });
     setCurrentId(asistencia.AsistenciaID);
     setIsEditing(true);
@@ -134,235 +173,283 @@ const AsistenciasPage = () => {
   };
 
   const handleDelete = (asistencia) => {
-    setDeleteAsistenciaName(asistencia.Fecha);
+    setDeleteAsistenciaName(formatDate(asistencia.Fecha));
     setCurrentId(asistencia.AsistenciaID);
     setIsDeleteModalOpen(true);
   };
 
   const confirmDelete = async () => {
-    await deleteAsistencia(currentId);
-    toast.success('Asistencia eliminada correctamente.');
-    setIsDeleteModalOpen(false);
-    loadAsistencias();
-    // Reiniciar el índice expandido si el índice actual ya no es válido
-    setExpandedWeekIndex(null);
-  };
-
-  const handleCloseModal = () => {
-    setCurrentAsistencia({
-      Fecha: '',
-      HoraLlegada: '',
-      HoraSalida: '',
-      Estado: '',
-      Empleado: ''
-    });
-    setErrors({
-      Fecha: '',
-      HoraLlegada: '',
-      HoraSalida: '',
-      Estado: '',
-      Empleado: ''
-    });
-    setIsModalOpen(false);
-    setIsEditing(false);
-  };
-
-  const handleCloseDeleteModal = () => {
-    setIsDeleteModalOpen(false);
-  };
-
-  const handleRowClick = (asistencia) => {
-    setSelectedAsistencia(asistencia);
-    setIsDetailModalOpen(true);
-  };
-
-  const handleCloseDetailModal = () => {
-    setIsDetailModalOpen(false);
-    setSelectedAsistencia(null);
-  };
-
-  const handleToggleWeek = (index) => {
-    setExpandedWeekIndex(prevIndex => prevIndex === index ? null : index);
-  };
-
-  const handleGenerateQR = async (tipo) => {
-    setQrLoading(true);
     try {
-      const data = await generarAsistenciaQR(tipo, 5);
-      setQrData(data);
+      await deleteAsistencia(currentId);
+      toast.success('Asistencia eliminada correctamente.');
+      setIsDeleteModalOpen(false);
+      await loadData();
     } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setQrLoading(false);
+      console.error('Error eliminando asistencia:', error);
+      toast.error('No se pudo eliminar la asistencia.');
     }
   };
 
-  const groupAsistenciasByWeek = (asistencias) => {
-    const weeks = {};
-    asistencias.forEach((asistencia) => {
-      const asistenciaDate = parseISO(asistencia.Fecha);
-      const startOfWeekDate = startOfWeek(asistenciaDate, { weekStartsOn: 1 });
-      const endOfWeekDate = endOfWeek(startOfWeekDate, { weekStartsOn: 1 });
-      const weekLabel = `Semana ${format(startOfWeekDate, 'yyyy/MM/dd')} - ${format(endOfWeekDate, 'yyyy/MM/dd')}`;
-
-      if (!weeks[weekLabel]) {
-        weeks[weekLabel] = [];
-      }
-      weeks[weekLabel].push(asistencia);
-    });
-    return weeks;
+  const closeForm = () => {
+    setIsModalOpen(false);
+    resetForm();
   };
 
-  const weeksGroupedAsistencias = groupAsistenciasByWeek(asistencias);
-
-  // Ordenar las semanas por fecha de inicio para que las más antiguas aparezcan primero
-  const sortedWeekLabels = Object.keys(weeksGroupedAsistencias).sort((a, b) => {
-    const dateA = new Date(a.split(' ')[1]); // Convertir el inicio de semana a fecha
-    const dateB = new Date(b.split(' ')[1]); // Convertir el inicio de semana a fecha
-    return dateA - dateB;
-  });
+  const updateField = (field, value) => {
+    setCurrentAsistencia((previous) => ({ ...previous, [field]: value }));
+    if (errors[field]) setErrors((previous) => ({ ...previous, [field]: '' }));
+  };
 
   return (
-    <div className="asistencia-container">
-      <ToastContainer />
-      <div className="asistencia-header">
-        <h1>Asistencias</h1>
-        <div className="qr-actions">
-          <button className="qr-generate-btn entry" onClick={() => handleGenerateQR('entrada')} disabled={qrLoading}>
-            {qrLoading ? 'Generando...' : 'QR de entrada'}
+    <main className="asistencia-container attendance-dashboard">
+      <ToastContainer position="top-right" />
+
+      <header className="asistencia-header attendance-dashboard-header">
+        <div>
+          <p className="attendance-eyebrow">Control de personal</p>
+          <h1>Asistencias</h1>
+          <p className="attendance-subtitle">Registra entradas, salidas y consulta el historial de cada usuario.</p>
+        </div>
+        <div className="qr-actions attendance-header-actions">
+          <button className="qr-generate-btn entry" onClick={() => navigate('/asistencias/qr/entrada')}>
+            <span className="attendance-button-kicker">01</span>
+            QR de entrada
           </button>
-          <button className="qr-generate-btn exit" onClick={() => handleGenerateQR('salida')} disabled={qrLoading}>
-            {qrLoading ? 'Generando...' : 'QR de salida'}
+          <button className="qr-generate-btn exit" onClick={() => navigate('/asistencias/qr/salida')}>
+            <span className="attendance-button-kicker">02</span>
+            QR de salida
+          </button>
+          <button
+            className="attendance-secondary-button"
+            onClick={() => {
+              resetForm();
+              setIsModalOpen(true);
+            }}
+          >
+            Registro manual
           </button>
         </div>
-      </div>
-      <div className="weeks-container">
-        {sortedWeekLabels.map((weekLabel, index) => (
-          <button
-            key={index}
-            onClick={() => handleToggleWeek(index)}
-            className={`week-button ${expandedWeekIndex === index ? 'active' : ''}`}
-          >
-            {expandedWeekIndex === index ? `${weekLabel}` : `Semana ${index + 1}`}
-          </button>
-        ))}
-      </div>
-      {expandedWeekIndex !== null && (
-        <table className="area-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Fecha</th>
-              <th>Hora Llegada</th>
-              <th>Hora Salida</th>
-              <th>Estado</th>
-              <th>Empleado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(weeksGroupedAsistencias[sortedWeekLabels[expandedWeekIndex]] || []).map((asistencia) => (
-              <tr key={asistencia.AsistenciaID} onClick={() => handleRowClick(asistencia)}>
-                <td className='center'>{asistencia.AsistenciaID}</td>
-                <td>{asistencia.Fecha}</td>
-                <td>{asistencia.HoraLlegada}</td>
-                <td>{asistencia.HoraSalida}</td>
-                <td>{asistencia.Estado}</td>
-                <td>{empleados.find(empleado => empleado.EmpleadoID === asistencia.Empleado)?.NombrePila}</td>
-                <td className="actions-cell">
-                  <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(asistencia); }}><img src={lapiz} alt="Editar" /></button>
-                  <button className="delete-btn" onClick={(e) => { e.stopPropagation(); handleDelete(asistencia); }}><img src={basura} alt="Eliminar" /></button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      </header>
 
-      <Modal isOpen={isModalOpen} onClose={handleCloseModal}>
-        <h2>{isEditing ? 'Editar Asistencia' : 'Agregar Asistencia'}</h2>
-        <label>Fecha</label>
-        <input
-          type="date"
-          value={currentAsistencia.Fecha}
-          onChange={(e) => setCurrentAsistencia({ ...currentAsistencia, Fecha: e.target.value })}
-        />
+      <section className="attendance-summary" aria-label="Resumen de asistencias">
+        <div className="attendance-summary-card">
+          <span className="attendance-summary-label">Usuarios</span>
+          <strong>{empleados.length}</strong>
+          <small>Personal registrado</small>
+        </div>
+        <div className="attendance-summary-card attendance-summary-card-highlight">
+          <span className="attendance-summary-label">Presentes hoy</span>
+          <strong>{presentToday}</strong>
+          <small>Entradas registradas</small>
+        </div>
+        <div className="attendance-summary-card">
+          <span className="attendance-summary-label">Salidas pendientes</span>
+          <strong>{pendingExit}</strong>
+          <small>Requieren registro de salida</small>
+        </div>
+        <div className="attendance-summary-card">
+          <span className="attendance-summary-label">Registros</span>
+          <strong>{asistencias.length}</strong>
+          <small>Historial disponible</small>
+        </div>
+      </section>
+
+      <section className="attendance-panel">
+        <div className="attendance-toolbar">
+          <div className="attendance-search-field">
+            <label htmlFor="attendance-search">Buscar usuario</label>
+            <input
+              id="attendance-search"
+              type="search"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Nombre, apellido o ID..."
+            />
+          </div>
+          <div className="attendance-filter-field">
+            <label htmlFor="attendance-status">Estado</label>
+            <select id="attendance-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+              <option value="Todos">Todos</option>
+              <option value="Presente">Presente</option>
+              <option value="Tarde">Tarde</option>
+              <option value="Ausente">Ausente</option>
+              <option value="Justificado">Justificado</option>
+              <option value="Vacaciones">Vacaciones</option>
+            </select>
+          </div>
+          {(searchTerm || statusFilter !== 'Todos') && (
+            <button className="attendance-clear-button" onClick={() => { setSearchTerm(''); setStatusFilter('Todos'); }}>
+              Limpiar filtros
+            </button>
+          )}
+        </div>
+
+        <div className="attendance-list-heading">
+          <div>
+            <h2>Usuarios</h2>
+            <p>Selecciona una persona para consultar sus registros.</p>
+          </div>
+          <span className="attendance-results-count">{filteredEmployees.length} resultado{filteredEmployees.length === 1 ? '' : 's'}</span>
+        </div>
+
+        {isLoading ? (
+          <div className="attendance-feedback">Cargando usuarios y asistencias...</div>
+        ) : filteredEmployees.length === 0 ? (
+          <div className="attendance-feedback attendance-empty-state">
+            <strong>No encontramos usuarios</strong>
+            <span>Prueba con otro nombre, apellido, ID o estado.</span>
+          </div>
+        ) : (
+          <div className="employee-attendance-list">
+            {filteredEmployees.map((empleado) => {
+              const records = recordsForEmployee(empleado.EmpleadoID);
+              const latest = records[0];
+              const isExpanded = expandedEmpleadoId === empleado.EmpleadoID;
+              return (
+                <article className={`employee-attendance-card ${isExpanded ? 'is-expanded' : ''}`} key={empleado.EmpleadoID}>
+                  <button
+                    className="employee-attendance-summary"
+                    onClick={() => setExpandedEmpleadoId(isExpanded ? null : empleado.EmpleadoID)}
+                    aria-expanded={isExpanded}
+                  >
+                    <span className="employee-identity">
+                      <img src={getPhotoUrl(empleado.Foto)} alt={`Foto de ${getEmployeeName(empleado)}`} />
+                      <span>
+                        <strong>{getEmployeeName(empleado)}</strong>
+                        <small>ID de empleado: {empleado.EmpleadoID}</small>
+                      </span>
+                    </span>
+                    <span className="employee-last-attendance">
+                      <small>Último registro</small>
+                      <strong>{latest ? formatDate(latest.Fecha) : 'Sin registro'}</strong>
+                    </span>
+                    <span className={`attendance-status-badge ${normalize(latest?.Estado || 'sin registro').replaceAll(' ', '-')}`}>
+                      {latest?.Estado || 'Sin registro'}
+                    </span>
+                    <span className="employee-chevron" aria-hidden="true">{isExpanded ? '−' : '+'}</span>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="employee-attendance-details">
+                      <div className="attendance-detail-header">
+                        <div>
+                          <p className="attendance-eyebrow">Detalle de usuario</p>
+                          <h3>{getEmployeeName(empleado)}</h3>
+                        </div>
+                        <span>{records.length} registro{records.length === 1 ? '' : 's'} encontrados</span>
+                      </div>
+
+                      {latest && (
+                        <div className="attendance-detail-grid">
+                          <div className="attendance-detail-stat">
+                            <span>Entrada</span>
+                            <strong>{formatTime(latest.HoraLlegada)}</strong>
+                            <small>{formatDate(latest.Fecha)}</small>
+                          </div>
+                          <div className="attendance-detail-stat">
+                            <span>Salida</span>
+                            <strong>{formatTime(latest.HoraSalida)}</strong>
+                            <small>{latest.HoraSalida ? 'Salida registrada' : 'Pendiente de registrar'}</small>
+                          </div>
+                          <div className="attendance-detail-stat">
+                            <span>Estado</span>
+                            <strong>{latest.Estado || 'Sin estado'}</strong>
+                            <small>Última jornada</small>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="attendance-history">
+                        <div className="attendance-history-heading">
+                          <h4>Historial de asistencias</h4>
+                          <span>Más recientes primero</span>
+                        </div>
+                        {records.length === 0 ? (
+                          <p className="attendance-history-empty">Este usuario todavía no tiene asistencias registradas.</p>
+                        ) : (
+                          <div className="attendance-history-table-wrap">
+                            <table className="attendance-history-table">
+                              <thead>
+                                <tr>
+                                  <th>Fecha</th>
+                                  <th>Entrada</th>
+                                  <th>Salida</th>
+                                  <th>Estado</th>
+                                  <th>Acciones</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {records.map((asistencia) => (
+                                  <tr key={asistencia.AsistenciaID}>
+                                    <td>{formatDate(asistencia.Fecha)}</td>
+                                    <td>{formatTime(asistencia.HoraLlegada)}</td>
+                                    <td>{formatTime(asistencia.HoraSalida)}</td>
+                                    <td><span className={`attendance-status-badge ${normalize(asistencia.Estado).replaceAll(' ', '-')}`}>{asistencia.Estado}</span></td>
+                                    <td className="attendance-record-actions">
+                                      <button className="edit-btn" onClick={() => handleEdit(asistencia)} aria-label={`Editar asistencia del ${formatDate(asistencia.Fecha)}`}>
+                                        <img src={lapiz} alt="" />
+                                      </button>
+                                      <button className="delete-btn" onClick={() => handleDelete(asistencia)} aria-label={`Eliminar asistencia del ${formatDate(asistencia.Fecha)}`}>
+                                        <img src={basura} alt="" />
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <Modal isOpen={isModalOpen} onClose={closeForm}>
+        <h2>{isEditing ? 'Editar asistencia' : 'Registro manual'}</h2>
+        <label htmlFor="asistencia-fecha">Fecha</label>
+        <input id="asistencia-fecha" type="date" value={currentAsistencia.Fecha} onChange={(event) => updateField('Fecha', event.target.value)} />
         {errors.Fecha && <div className="error-message">{errors.Fecha}</div>}
-        <label>Hora Llegada</label>
-        <input
-          type="time"
-          value={currentAsistencia.HoraLlegada}
-          onChange={(e) => setCurrentAsistencia({ ...currentAsistencia, HoraLlegada: e.target.value })}
-        />
+        <label htmlFor="asistencia-entrada">Hora de entrada</label>
+        <input id="asistencia-entrada" type="time" value={currentAsistencia.HoraLlegada} onChange={(event) => updateField('HoraLlegada', event.target.value)} />
         {errors.HoraLlegada && <div className="error-message">{errors.HoraLlegada}</div>}
-        <label>Hora Salida</label>
-        <input
-          type="time"
-          value={currentAsistencia.HoraSalida}
-          onChange={(e) => setCurrentAsistencia({ ...currentAsistencia, HoraSalida: e.target.value })}
-        />
-        {errors.HoraSalida && <div className="error-message">{errors.HoraSalida}</div>}
-        <label>Estado</label>
-        <select
-          value={currentAsistencia.Estado}
-          onChange={(e) => setCurrentAsistencia({ ...currentAsistencia, Estado: e.target.value })}
-        >
+        <label htmlFor="asistencia-salida">Hora de salida</label>
+        <input id="asistencia-salida" type="time" value={currentAsistencia.HoraSalida} onChange={(event) => updateField('HoraSalida', event.target.value)} />
+        <label htmlFor="asistencia-estado">Estado</label>
+        <select id="asistencia-estado" value={currentAsistencia.Estado} onChange={(event) => updateField('Estado', event.target.value)}>
           <option value="">Selecciona un estado</option>
           <option value="Presente">Presente</option>
           <option value="Ausente">Ausente</option>
           <option value="Tarde">Tarde</option>
+          <option value="Justificado">Justificado</option>
+          <option value="Vacaciones">Vacaciones</option>
         </select>
         {errors.Estado && <div className="error-message">{errors.Estado}</div>}
-        <label>Empleado</label>
-        <select
-          value={currentAsistencia.Empleado}
-          onChange={(e) => setCurrentAsistencia({ ...currentAsistencia, Empleado: e.target.value })}
-        >
+        <label htmlFor="asistencia-empleado">Empleado</label>
+        <select id="asistencia-empleado" value={currentAsistencia.Empleado} onChange={(event) => updateField('Empleado', event.target.value)}>
           <option value="">Selecciona un empleado</option>
-          {empleados.map(empleado => (
-            <option key={empleado.EmpleadoID} value={empleado.EmpleadoID}>
-              {empleado.NombrePila}
-            </option>
-          ))}
+          {empleados.map((empleado) => <option key={empleado.EmpleadoID} value={empleado.EmpleadoID}>{getEmployeeName(empleado)}</option>)}
         </select>
         {errors.Empleado && <div className="error-message">{errors.Empleado}</div>}
-        <button onClick={isEditing ? handleUpdate : handleCreate}>
-          {isEditing ? 'Actualizar' : 'Crear'}
-        </button>
+        <div className="modal-buttons">
+          <button className="cancel-btn" onClick={closeForm}>Cancelar</button>
+          <button className="register-btn" onClick={handleSave}>{isEditing ? 'Actualizar' : 'Guardar'}</button>
+        </div>
       </Modal>
 
-      {isDeleteModalOpen && (
-        <Modal isOpen={isDeleteModalOpen} onClose={handleCloseDeleteModal}>
-          <h2>Confirmar Eliminación</h2>
-          <p>¿Estás seguro de que deseas eliminar la asistencia del día {deleteAsistenciaName}?</p>
-          <button onClick={confirmDelete}>Eliminar</button>
-          <button onClick={handleCloseDeleteModal}>Cancelar</button>
-        </Modal>
-      )}
-
-      {isDetailModalOpen && selectedAsistencia && (
-        <Modal isOpen={isDetailModalOpen} onClose={handleCloseDetailModal}>
-          <h2>Detalles de la Asistencia</h2>
-          <p><strong>ID:</strong> {selectedAsistencia.AsistenciaID}</p>
-          <p><strong>Fecha:</strong> {selectedAsistencia.Fecha}</p>
-          <p><strong>Hora Llegada:</strong> {selectedAsistencia.HoraLlegada}</p>
-          <p><strong>Hora Salida:</strong> {selectedAsistencia.HoraSalida}</p>
-          <p><strong>Estado:</strong> {selectedAsistencia.Estado}</p>
-          <p><strong>Empleado:</strong> {empleados.find(empleado => empleado.EmpleadoID === selectedAsistencia.Empleado)?.NombrePila}</p>
-          <button onClick={handleCloseDetailModal}>Cerrar</button>
-        </Modal>
-      )}
-
-      {qrData && (
-        <Modal isOpen={Boolean(qrData)} onClose={() => setQrData(null)}>
-          <h2>QR de {qrData.accion === 'salida' ? 'salida' : 'entrada'}</h2>
-          <p className="qr-help-text">Muestra este código para registrar la {qrData.accion === 'salida' ? 'salida' : 'entrada'} del empleado.</p>
-          <img className="attendance-qr-image" src={qrData.qr_image} alt="Código QR para registrar asistencia" />
-          <p className="qr-expiration">Válido hasta: {new Date(qrData.expira_en).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</p>
-          <button onClick={() => setQrData(null)}>Cerrar</button>
-        </Modal>
-      )}
-    </div>
+      <Modal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)}>
+        <h2>Confirmar eliminación</h2>
+        <p>¿Deseas eliminar la asistencia del {deleteAsistenciaName}?</p>
+        <div className="modal-buttons">
+          <button className="cancel-btn" onClick={() => setIsDeleteModalOpen(false)}>Cancelar</button>
+          <button className="delete-confirm-btn" onClick={confirmDelete}>Eliminar</button>
+        </div>
+      </Modal>
+    </main>
   );
 };
 

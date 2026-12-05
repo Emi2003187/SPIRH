@@ -1,4 +1,3 @@
-import React from "react";
 import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 import TopBar from "./components/TopBar";
 import Menu from "./components/menu"; 
@@ -24,6 +23,7 @@ import CiudadCrudPage from "./pages/CiudadCrudPage";
 import EstadoCrudPage from "./pages/EstadoPageCrud";
 import PaisPageCrud from "./pages/PaisPageCrud";
 import Asistencia from "./pages/Asistencia";
+import AsistenciaQRPage from "./pages/AsistenciaQRPage";
 import Roles from "./pages/RolesPage";
 import Credenciales from "./pages/CredencialesPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -55,6 +55,7 @@ const AppContent = () => {
           <Route path="/empleados/Horario" element={<HorarioPage />} />
           <Route path="/empleados/Asistencia" element={<Asistencia />} />
           <Route path="/asistencias" element={<Asistencia />} />
+          <Route path="/asistencias/qr/:tipo" element={<AsistenciaQRPage />} />
           <Route path="/empleados/Roles" element={<Roles />} />
           <Route path="/empleados/Credenciales" element={<Credenciales/>} />
           <Route path="/administracion/permisos" element={<Roles />} />
