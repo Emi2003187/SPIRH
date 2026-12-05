@@ -151,21 +151,18 @@ const AsistenciaEmpleadoDetailPage = () => {
     <main className="asistencia-container attendance-employee-detail-page">
       <ToastContainer position="top-right" />
       <header className="asistencia-header attendance-detail-page-header">
-        <div>
+        <div className="attendance-detail-copy">
           <button className="attendance-back-button" onClick={() => navigate('/asistencias')}>← Volver a usuarios</button>
-          <p className="attendance-eyebrow">Detalle de asistencias</p>
           <h1>{getEmployeeName(empleado)}</h1>
-          <p className="attendance-subtitle">Consulta el horario y el historial de entradas y salidas.</p>
         </div>
+        <section className="employee-detail-identity">
+          <img src={getPhotoUrl(empleado.Foto)} alt={`Foto de ${getEmployeeName(empleado)}`} />
+          <div>
+            <span className="employee-detail-label">Resumen de actividad</span>
+            <strong>{asistencias.length} registro{asistencias.length === 1 ? '' : 's'} disponible{asistencias.length === 1 ? '' : 's'}</strong>
+          </div>
+        </section>
       </header>
-
-      <section className="employee-detail-identity">
-        <img src={getPhotoUrl(empleado.Foto)} alt={`Foto de ${getEmployeeName(empleado)}`} />
-        <div>
-          <span className="employee-detail-label">Resumen de actividad</span>
-          <strong>{asistencias.length} registro{asistencias.length === 1 ? '' : 's'} disponible{asistencias.length === 1 ? '' : 's'}</strong>
-        </div>
-      </section>
 
       <section className="employee-schedule-section">
         <div className="employee-detail-section-heading">
