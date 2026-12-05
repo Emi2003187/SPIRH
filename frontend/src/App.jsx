@@ -24,6 +24,7 @@ import EstadoCrudPage from "./pages/EstadoPageCrud";
 import PaisPageCrud from "./pages/PaisPageCrud";
 import Asistencia from "./pages/Asistencia";
 import AsistenciaQRPage from "./pages/AsistenciaQRPage";
+import AsistenciaEmpleadoDetailPage from "./pages/AsistenciaEmpleadoDetailPage";
 import Roles from "./pages/RolesPage";
 import Credenciales from "./pages/CredencialesPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -55,6 +56,7 @@ const AppContent = () => {
           <Route path="/empleados/Horario" element={<HorarioPage />} />
           <Route path="/empleados/Asistencia" element={<Asistencia />} />
           <Route path="/asistencias" element={<Asistencia />} />
+          <Route path="/asistencias/empleado/:id" element={<AsistenciaEmpleadoDetailPage />} />
           <Route path="/asistencias/qr/:tipo" element={<AsistenciaQRPage />} />
           <Route path="/empleados/Roles" element={<Roles />} />
           <Route path="/empleados/Credenciales" element={<Credenciales/>} />

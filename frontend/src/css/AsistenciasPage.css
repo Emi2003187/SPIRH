@@ -629,6 +629,120 @@
   color: #a83232;
 }
 
+.employee-attendance-row-button {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.employee-attendance-row-button:hover {
+  border-color: #1592bd;
+  background: #f6fbfc;
+}
+
+.attendance-back-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #168aad;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.attendance-back-button:hover {
+  color: #0b5a8a;
+  text-decoration: underline;
+}
+
+.employee-detail-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0 22px;
+  border-bottom: 1px solid #d7e2e6;
+}
+
+.employee-detail-identity img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.employee-detail-identity strong,
+.employee-detail-identity span {
+  display: block;
+}
+
+.employee-detail-identity strong {
+  color: #1f2933;
+  font-size: 20px;
+}
+
+.employee-detail-identity span {
+  color: #627783;
+}
+
+.employee-detail-count {
+  margin-left: auto;
+  color: #627783;
+}
+
+.employee-schedule-section,
+.employee-history-section {
+  margin-top: 28px;
+}
+
+.employee-detail-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.employee-detail-section-heading h2 {
+  margin: 0;
+  color: #1f2933;
+  font-size: 24px;
+}
+
+.employee-detail-section-heading > span {
+  color: #627783;
+  font-size: 14px;
+}
+
+.employee-schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.employee-schedule-table th,
+.employee-schedule-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e2eaed;
+  text-align: left;
+}
+
+.employee-schedule-table th {
+  background: #435665;
+  color: #fff;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.employee-schedule-table td {
+  color: #34434b;
+}
+
+.employee-detail-history-table {
+  min-width: 720px;
+}
+
 @media (max-width: 780px) {
   .asistencia-container {
     padding: 20px 18px 36px;
@@ -672,6 +786,20 @@
 
   .employee-attendance-details {
     padding-left: 18px;
+  }
+
+  .attendance-detail-page-header .attendance-header-actions {
+    width: 100%;
+  }
+
+  .employee-detail-count {
+    margin-left: 0;
+  }
+
+  .employee-detail-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .qr-screen-display {

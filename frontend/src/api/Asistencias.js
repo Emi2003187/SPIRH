@@ -1,8 +1,9 @@
 import { SERVER_URL } from "../../../env";
 const BASE_URL = `${SERVER_URL}/emp/asistencia/`;
 
-export const fetchAsistencias = async () => {
-  const response = await fetch(BASE_URL);
+export const fetchAsistencias = async (empleadoId = '') => {
+  const query = empleadoId ? `?Empleado=${encodeURIComponent(empleadoId)}` : '';
+  const response = await fetch(`${BASE_URL}${query}`);
   const data = await response.json();
   return data;
 };
