@@ -372,17 +372,19 @@ const Evaluacion = () => {
                 </td>
                 <td className="center">{evaluacion.Calificacion}</td>
                 <td className="actions-cell">
-                  <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(evaluacion); }}>
-                    <img src={lapiz} alt="Editar" />
-                  </button>
-                  <button className="delete-btn" onClick={(e) => { e.stopPropagation(); handleDelete(evaluacion); }}>
-                    <img src={basura} alt="Eliminar" />
-                  </button>
-                  {evaluacion.Estado === 'Completada' && (
-                    <button className="pdf-btn" onClick={(e) => { e.stopPropagation(); generatePDF(evaluacion); }}>
-                      <img src={evaluacionIcon} alt="Evaluacion" /> Generar PDF
+                  <div className="actions-buttons">
+                    <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(evaluacion); }}>
+                      <img src={lapiz} alt="Editar" />
                     </button>
-                  )}
+                    <button className="delete-btn" onClick={(e) => { e.stopPropagation(); handleDelete(evaluacion); }}>
+                      <img src={basura} alt="Eliminar" />
+                    </button>
+                    {evaluacion.Estado === 'Completada' && (
+                      <button className="pdf-btn" onClick={(e) => { e.stopPropagation(); generatePDF(evaluacion); }}>
+                        <img src={evaluacionIcon} alt="Evaluacion" /> Generar PDF
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             );

@@ -58,6 +58,89 @@
   .delete-btn:hover {
     color: #dc3545;
   }
+
+  /* Evita que los estilos genéricos de acciones deformen esta tabla. */
+  .evaluacion-table td.actions-cell {
+    display: table-cell !important;
+    width: 280px !important;
+    min-width: 280px;
+    padding: 8px 12px !important;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .evaluacion-table td.actions-cell .actions-buttons {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px !important;
+    width: 100%;
+    min-width: 256px;
+    white-space: nowrap;
+  }
+
+  .evaluacion-table td.actions-cell .actions-buttons > button.edit-btn,
+  .evaluacion-table td.actions-cell .actions-buttons > button.delete-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    box-sizing: border-box;
+  }
+
+  .evaluacion-table td.actions-cell .actions-buttons > button.edit-btn {
+    background-color: #21b7e6 !important;
+  }
+
+  .evaluacion-table td.actions-cell .actions-buttons > button.delete-btn {
+    background-color: #ed1515 !important;
+  }
+
+  .evaluacion-table td.actions-cell .actions-buttons > button.pdf-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 0 0 128px !important;
+    width: 128px !important;
+    min-width: 128px !important;
+    max-width: 128px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 10px !important;
+    box-sizing: border-box;
+    white-space: normal;
+    line-height: 1.05;
+  }
+
+  .evaluacion-table td.actions-cell .actions-buttons > button.edit-btn img,
+  .evaluacion-table td.actions-cell .actions-buttons > button.delete-btn img {
+    display: block !important;
+    width: 28px !important;
+    height: 28px !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
+    padding: 0 !important;
+    object-fit: contain;
+  }
+
+  .evaluacion-table td.actions-cell .actions-buttons > button.pdf-btn img {
+    display: block !important;
+    width: 24px !important;
+    height: 24px !important;
+    max-width: 24px !important;
+    max-height: 24px !important;
+    padding: 0 !important;
+    object-fit: contain;
+  }
   
   .error-message {
     color: red;
