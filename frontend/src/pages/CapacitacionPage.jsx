@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   fetchCapacitacion, 
   createCapacitacion, 
@@ -25,6 +26,7 @@ import basura from '../assets/basura.png';
 import lapiz from '../assets/lapiz-crud.png';
 
 const CapacitacionPage = () => {
+  const navigate = useNavigate();
   const [capacitaciones, setCapacitaciones] = useState([]);
   const [empleados, setEmpleados] = useState([]);
   const [evaluadores, setEvaluadores] = useState([]);
@@ -41,8 +43,6 @@ const CapacitacionPage = () => {
   const [deleteCapacitacionName, setDeleteCapacitacionName] = useState('');
   const [filtro, setFiltro] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const [selectedCapacitacion, setSelectedCapacitacion] = useState(null);
   const [empleadosCapacitacion, setEmpleadosCapacitacion] = useState([]);
   const [empleadoId, setEmpleadoId] = useState('');
   const [conclusion, setConclusion] = useState('No');
@@ -214,17 +214,6 @@ const CapacitacionPage = () => {
     setIsDeleteModalOpen(false);
   };
 
-  const handleDetails = (capacitacion) => {
-    setSelectedCapacitacion(capacitacion);
-    loadEmpleadosCapacitacion(capacitacion.CapacitacionID);
-    setIsDetailsModalOpen(true);
-  };
-
-  const handleCloseDetailsModal = () => {
-    setIsDetailsModalOpen(false);
-    setSelectedCapacitacion(null);
-  };
-
   const handleFilterChange = (e) => {
     setFiltro(e.target.value);
   };
@@ -374,7 +363,7 @@ const CapacitacionPage = () => {
                   : '';
             const capacitador = empleados.find(emp => emp.EmpleadoID === capacitacion.Capacitador);
             return (
-              <tr key={capacitacion.CapacitacionID} onClick={() => handleDetails(capacitacion)}>
+              <tr key={capacitacion.CapacitacionID} onClick={() => navigate(`/capacitacion/${capacitacion.CapacitacionID}`)}>
                 <td className="center"><strong>{capacitacion.CapacitacionID}</strong></td>
                 <td className="center">{capacitacion.Nombre}</td>
                 <td className="center">{capacitacion.Descripcion}</td>
@@ -600,34 +589,6 @@ const CapacitacionPage = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={isDetailsModalOpen} onClose={handleCloseDetailsModal}>
-        <h2>Detalles de la Capacitación</h2>
-        {selectedCapacitacion && (
-          <div>
-            <p><strong>ID:</strong> {selectedCapacitacion.CapacitacionID}</p>
-            <p><strong>Nombre:</strong> {selectedCapacitacion.Nombre}</p>
-            <p><strong>Descripción:</strong> {selectedCapacitacion.Descripcion}</p>
-            <p><strong>Fecha Inicio:</strong> {selectedCapacitacion.FechaInicio}</p>
-            <p><strong>Fecha Fin:</strong> {selectedCapacitacion.FechaFin}</p>
-            <p><strong>Comentarios:</strong> {selectedCapacitacion.Comentarios}</p>
-            <p><strong>Estado:</strong> {selectedCapacitacion.Estado}</p>
-            <p><strong>Capacitador:</strong> {(empleados.find(emp => emp.EmpleadoID === selectedCapacitacion.Capacitador) || {}).NombrePila} {(empleados.find(emp => emp.EmpleadoID === selectedCapacitacion.Capacitador) || {}).ApellidoPat}</p>
-            <p><strong>Empleados asignados:</strong></p>
-            <ul>
-              {empleadosCapacitacion.filter(ec => ec.Capacitacion === selectedCapacitacion.CapacitacionID).map(empleadoCapacitacion => (
-                <li key={empleadoCapacitacion.EmpleadoCapacitacionID}>
-                  <strong>{getEmpleadoNameById(empleadoCapacitacion.Empleado)}</strong>
-                  <br />
-                  - Conclusión: {empleadoCapacitacion.Conclusion} / Certificación: {empleadoCapacitacion.Certificacion}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <div className="modal-buttons">
-          <button className="cancel-btn" onClick={handleCloseDetailsModal}>Cerrar</button>
-        </div>
-      </Modal>
     </div>
   );
 };

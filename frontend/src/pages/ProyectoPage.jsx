@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { fetchProyectos, createProyecto, updateProyecto, deleteProyecto, fetchAreasTrabajo } from '../api/proyecto';
 import { fetchEmpleadosProyecto, addEmpleadoToProyecto, removeEmpleadoFromProyecto } from '../api/empleadoProyecto';
 import { fetchEmpleadosByAreaTrabajoAndRol, fetchEmpleadoById } from '../api/empleado';
@@ -10,6 +11,7 @@ import basura from '../assets/basura.png';
 import lapiz from '../assets/lapiz-crud.png';
 
 const ProyectoPage = () => {
+  const navigate = useNavigate();
   const [proyectos, setProyectos] = useState([]);
   const [areasTrabajo, setAreasTrabajo] = useState([]);
   const [empleados, setEmpleados] = useState([]);
@@ -23,8 +25,6 @@ const ProyectoPage = () => {
   const [deleteProyectoName, setDeleteProyectoName] = useState('');
   const [filtro, setFiltro] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const [selectedProyecto, setSelectedProyecto] = useState(null);
   const [empleadosProyecto, setEmpleadosProyecto] = useState([]);
   const [empleadoId, setEmpleadoId] = useState('');
   const [modalMode, setModalMode] = useState('add');
@@ -171,17 +171,6 @@ const ProyectoPage = () => {
     setIsDeleteModalOpen(false);
   };
 
-  const handleRowClick = (proyecto) => {
-    setSelectedProyecto(proyecto);
-    loadEmpleadosProyecto(proyecto.ProyectoID);
-    setIsDetailModalOpen(true);
-  };
-
-  const handleCloseDetailModal = () => {
-    setIsDetailModalOpen(false);
-    setSelectedProyecto(null);
-  };
-
   const handleFilterChange = (e) => {
     setFiltro(e.target.value);
   };
@@ -295,7 +284,7 @@ const ProyectoPage = () => {
         </thead>
         <tbody>
           {filteredProyectos.map((proyecto) => (
-            <tr key={proyecto.ProyectoID} onClick={() => handleRowClick(proyecto)}>
+            <tr key={proyecto.ProyectoID} onClick={() => navigate(`/proyecto/${proyecto.ProyectoID}`)}>
               <td className='center'>{proyecto.ProyectoID}</td>
               <td className='center'>{proyecto.Nombre}</td>
               <td className='center'>{proyecto.Descripcion}</td>
@@ -458,32 +447,6 @@ const ProyectoPage = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={isDetailModalOpen} onClose={handleCloseDetailModal}>
-        <h2>Detalle del Proyecto</h2>
-        {selectedProyecto && (
-          <div>
-            <p><strong>ID:</strong> {selectedProyecto.ProyectoID}</p>
-            <p><strong>Nombre:</strong> {selectedProyecto.Nombre}</p>
-            <p><strong>Descripción:</strong> {selectedProyecto.Descripcion}</p>
-            <p><strong>Fecha Inicio:</strong> {selectedProyecto.FechaInicio}</p>
-            <p><strong>Fecha Fin:</strong> {selectedProyecto.FechaFin}</p>
-            <p><strong>Área de Trabajo:</strong> {getAreaTrabajoName(selectedProyecto.AreaTrabajoID)}</p>
-            <p><strong>Progreso:</strong> {selectedProyecto.Progreso}%</p>
-            <p><strong>Empleados Asignados:</strong></p>
-            <ul>
-              {empleadosProyecto.map(emp => (
-                <li key={emp.EmpleadoProyectoID}>
-                  {getEmpleadoNameById(emp.Empleado)}
-                  <p><strong>Fecha de Asignación:</strong> {emp.FechaAsignacion}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <div className="modal-buttons">
-          <button type="button" onClick={handleCloseDetailModal}>Cerrar</button>
-        </div>
-      </Modal>
     </div>
   );
 };

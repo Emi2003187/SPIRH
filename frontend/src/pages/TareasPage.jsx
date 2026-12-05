@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { fetchTareas, createTarea, updateTarea, deleteTarea } from '../api/tarea';
 import { fetchEmpleados, fetchEmpleadosByProyecto, fetchEmpleadoById } from '../api/empleado';
 import { fetchProyectos } from '../api/proyecto';
@@ -11,6 +12,7 @@ import lapiz from '../assets/lapiz-crud.png';
 import usuario from '../assets/usuario.png';
 
 const TareaPage = () => {
+  const navigate = useNavigate();
   const [tareas, setTareas] = useState([]);
   const [currentTarea, setCurrentTarea] = useState({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
   const [errors, setErrors] = useState({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
@@ -21,8 +23,6 @@ const TareaPage = () => {
   const [deleteTareaName, setDeleteTareaName] = useState('');
   const [filtro, setFiltro] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const [detailsTarea, setDetailsTarea] = useState(null);
   const [empleados, setEmpleados] = useState([]);
   const [todosLosEmpleados, setTodosLosEmpleados] = useState([]);
   const [empleadosInfo, setEmpleadosInfo] = useState({}); // Nueva variable para almacenar las fotos y nombres de los empleados
@@ -143,16 +143,6 @@ const TareaPage = () => {
     setIsDeleteModalOpen(false);
   };
 
-  const handleDetails = (tarea) => {
-    setDetailsTarea(tarea);
-    setIsDetailsModalOpen(true);
-  };
-
-  const handleCloseDetailsModal = () => {
-    setIsDetailsModalOpen(false);
-    setDetailsTarea(null);
-  };
-
   const handleFilterChange = (e) => {
     setFiltro(e.target.value);
   };
@@ -249,7 +239,7 @@ const TareaPage = () => {
               ? 'estado-terminado2'
               : '';
             return (
-              <tr key={tarea.TareaID} onClick={() => handleDetails(tarea)}>
+              <tr key={tarea.TareaID} onClick={() => navigate(`/tarea/${tarea.TareaID}`)}>
                 <td className="center"><strong>{tarea.TareaID}</strong></td>
                 <td className="center">{tarea.Descripcion}</td>
                 <td className="center">
@@ -258,7 +248,7 @@ const TareaPage = () => {
                 <td className="center">
                   <div className="empleado-info3">
                     <img src={getEmpleadoFoto(tarea.EmpleadoID)} alt="Foto del empleado" className="empleado-foto3" />
-                    {getEmpleadoNombreCompleto(tarea.EmpleadoID)}
+                    <span>{getEmpleadoNombreCompleto(tarea.EmpleadoID)}</span>
                   </div>
                 </td>
                 <td className="center">{getProyectoNombre(tarea.ProyectoID)}</td>
@@ -346,21 +336,6 @@ const TareaPage = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={isDetailsModalOpen} onClose={handleCloseDetailsModal}>
-        <h2>Detalles de la Tarea</h2>
-        {detailsTarea && (
-          <>
-            <p><strong>ID:</strong> {detailsTarea.TareaID}</p>
-            <p><strong>Descripción:</strong> {detailsTarea.Descripcion}</p>
-            <p><strong>Estado:</strong> {detailsTarea.Estado}</p>
-            <p><strong>Empleado:</strong> {getEmpleadoNombreCompleto(detailsTarea.EmpleadoID)}</p>
-            <p><strong>Proyecto:</strong> {getProyectoNombre(detailsTarea.ProyectoID)}</p>
-          </>
-        )}
-        <div className="modal-buttons">
-          <button className="cancel-btn" onClick={handleCloseDetailsModal}>Cerrar</button>
-        </div>
-      </Modal>
     </div>
   );
 };

@@ -1,9 +1,11 @@
-const BASE_URL = 'http://127.0.0.1:8000/ccp/empleadocapacitacion/';
+import { SERVER_URL } from '../../../env';
+
+const BASE_URL = `${SERVER_URL}/ccp/empleadocapacitacion/`;
 
 export const fetchEmpleadosCapacitacion = async (capacitacionId) => {
   const response = await fetch(`${BASE_URL}?capacitacion=${capacitacionId}`);
   const data = await response.json();
-  return data.filter(empleadoCapacitacion => empleadoCapacitacion.Capacitacion === capacitacionId);
+  return data.filter((empleadoCapacitacion) => Number(empleadoCapacitacion.Capacitacion) === Number(capacitacionId));
 };
 
 // En api/empleadoCapacitacion.js

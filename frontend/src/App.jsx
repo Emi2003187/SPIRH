@@ -6,10 +6,14 @@ import AreaPage from "./pages/AreaPage";
 import Home from "./pages/HomePage";
 import Departamento from "./pages/DepartamentoPage";
 import Tareas from "./pages/TareasPage";
+import TareaDetailPage from "./pages/TareaDetailPage";
 import Capacitacion from "./pages/CapacitacionPage";
+import CapacitacionDetailPage from "./pages/CapacitacionDetailPage";
 import Evaluacion from "./pages/Evaluacion";
+import EvaluacionDetailPage from "./pages/EvaluacionDetailPage";
 import Informes from "./pages/InformesPage";
 import Proyectos from "./pages/ProyectoPage";
+import ProyectoDetailPage from "./pages/ProyectoDetailPage";
 import Contrato from "./pages/Contrato";
 import Documento from "./pages/Documento";
 import Prenomina from "./pages/PreNominaPage";
@@ -66,10 +70,14 @@ const AppContent = () => {
           <Route path="/areatrabajo" element={<AreaPage />} />
           <Route path="/departamento" element={<Departamento />} />
           <Route path="/tarea" element={<Tareas />} />
+          <Route path="/tarea/:id" element={<TareaDetailPage />} />
           <Route path="/capacitacion" element={<Capacitacion />} />
+          <Route path="/capacitacion/:id" element={<CapacitacionDetailPage />} />
           <Route path="/evaluacion" element={<Evaluacion />} />
+          <Route path="/evaluacion/:id" element={<EvaluacionDetailPage />} />
           <Route path="/informe" element={<Informes />} />
           <Route path="/proyecto" element={<Proyectos />} />
+          <Route path="/proyecto/:id" element={<ProyectoDetailPage />} />
           <Route path="/contrato" element={<Contrato />} />
           <Route path="/documento" element={<Documento />} />
           <Route path="/prenomina" element={<Prenomina />} />

@@ -9,7 +9,7 @@ const BASE_URL = `${SERVER_URL}/ccp/empleadoproyecto/`;
 export const fetchEmpleadosProyecto = async (proyectoId) => {
   const response = await fetch(`${BASE_URL}?proyecto=${proyectoId}`);
   const data = await response.json();
-  return data.filter(empleadoProyecto => empleadoProyecto.Proyecto === proyectoId);
+  return data.filter((empleadoProyecto) => Number(empleadoProyecto.Proyecto) === Number(proyectoId));
 };
 
 

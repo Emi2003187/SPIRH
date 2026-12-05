@@ -192,3 +192,242 @@
   border-radius: 50%;
   object-fit: cover;
 }
+
+.tarea-container {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+.tarea-table {
+  table-layout: fixed;
+  min-width: 920px;
+}
+
+.tarea-table th:nth-child(1), .tarea-table td:nth-child(1) { width: 5%; }
+.tarea-table th:nth-child(2), .tarea-table td:nth-child(2) { width: 26%; }
+.tarea-table th:nth-child(3), .tarea-table td:nth-child(3) { width: 11%; }
+.tarea-table th:nth-child(4), .tarea-table td:nth-child(4) { width: 24%; }
+.tarea-table th:nth-child(5), .tarea-table td:nth-child(5) { width: 20%; }
+.tarea-table th:nth-child(6), .tarea-table td:nth-child(6) { width: 14%; }
+
+.tarea-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empleado-info3 {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.empleado-info3 span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empleado-foto3 {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+}
+
+.tarea-detail-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px clamp(20px, 4vw, 48px) 56px;
+  color: #1f2933;
+}
+
+.task-detail-back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #168aad;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.task-detail-back:hover {
+  color: #0b5a8a;
+  text-decoration: underline;
+}
+
+.task-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 30px 0 28px;
+}
+
+.task-detail-kicker {
+  margin: 0 0 8px;
+  color: #607b84;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.task-detail-header h1 {
+  max-width: 720px;
+  margin: 0;
+  color: #17242b;
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.12;
+}
+
+.task-detail-status {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.task-detail-status.status-complete {
+  background: #d9f3e7;
+  color: #18794e;
+}
+
+.task-detail-status.status-progress {
+  background: #fff1c9;
+  color: #8a6500;
+}
+
+.task-detail-status.status-review {
+  background: #ffe6ca;
+  color: #9a5c00;
+}
+
+.task-detail-status.status-pending {
+  background: #fde2e2;
+  color: #a83232;
+}
+
+.task-detail-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 20px 0;
+  border-top: 1px solid #dbe5e8;
+  border-bottom: 1px solid #dbe5e8;
+}
+
+.task-detail-summary-item > span {
+  display: block;
+  margin-bottom: 8px;
+  color: #71858b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.task-detail-summary-item > strong {
+  color: #334b55;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.task-detail-assignee > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.task-detail-assignee img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.task-detail-assignee strong {
+  color: #334b55;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.task-detail-progress-section,
+.task-detail-description {
+  margin-top: 34px;
+}
+
+.task-detail-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.task-detail-section-heading h2 {
+  margin: 0;
+  color: #263942;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.task-detail-section-heading > strong {
+  color: #168aad;
+  font-size: 22px;
+}
+
+.task-progress-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5edef;
+}
+
+.task-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #168aad;
+  transition: width 0.3s ease;
+}
+
+.task-detail-dates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: #7a8b90;
+  font-size: 13px;
+}
+
+.task-detail-description {
+  max-width: 760px;
+}
+
+.task-detail-description p:last-child {
+  margin: 0;
+  color: #52636b;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.task-detail-feedback {
+  padding: 48px 0;
+  color: #607b84;
+}
+
+@media (max-width: 700px) {
+  .task-detail-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .task-detail-summary {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

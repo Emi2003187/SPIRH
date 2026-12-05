@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   fetchEvaluaciones,
   createEvaluacion,
   updateEvaluacion,
   deleteEvaluacion,
-  fetchEvaluacionById
 } from '../api/evaluacion';
-import { fetchEmpleadosEvaluadores, fetchEmpleadosConRolEmpleado, fetchEmpleadoById } from '../api/empleado';
+import { fetchEmpleados, fetchEmpleadoById } from '../api/empleado';
+import { SERVER_URL } from '../../../env';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -19,6 +20,7 @@ import evaluacionIcon from '../assets/reportes.png';
 import logo from '../assets/RH-logo-text.png';
 
 const Evaluacion = () => {
+  const navigate = useNavigate();
   const [evaluaciones, setEvaluaciones] = useState([]);
   const [empleados, setEmpleados] = useState([]);
   const [evaluadores, setEvaluadores] = useState([]);
@@ -40,23 +42,11 @@ const Evaluacion = () => {
   const [deleteEvaluacionDescripcion, setDeleteEvaluacionDescripcion] = useState('');
   const [filtro, setFiltro] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const [selectedEvaluacion, setSelectedEvaluacion] = useState(null);
-  const [usuarioLoggeado, setUsuarioLoggeado] = useState('');
 
   useEffect(() => {
     loadEvaluaciones();
     loadEmpleados();
     loadEvaluadores();
-
-    // Obtener el usuario loggeado desde el localStorage
-    const employee = JSON.parse(localStorage.getItem('employee'));
-    if (employee) {
-      const fullName = `${employee.NombrePila} ${employee.ApellidoPat}`;
-      setUsuarioLoggeado(fullName);
-    } else {
-      setUsuarioLoggeado('Usuario no identificado'); // O algún valor por defecto
-    }
   }, []);
 
   const formatFecha = (fecha) => {
@@ -70,12 +60,12 @@ const Evaluacion = () => {
   };
 
   const loadEmpleados = async () => {
-    const data = await fetchEmpleadosConRolEmpleado();
+    const data = await fetchEmpleados();
     setEmpleados(data);
   };
 
   const loadEvaluadores = async () => {
-    const data = await fetchEmpleadosEvaluadores();
+    const data = await fetchEmpleados();
     setEvaluadores(data);
   };
 
@@ -193,17 +183,6 @@ const Evaluacion = () => {
     setIsDeleteModalOpen(false);
   };
 
-  const handleDetails = async (evaluacion) => {
-    const data = await fetchEvaluacionById(evaluacion.EvaluacionID);
-    setSelectedEvaluacion(data);
-    setIsDetailsModalOpen(true);
-  };
-
-  const handleCloseDetailsModal = () => {
-    setIsDetailsModalOpen(false);
-    setSelectedEvaluacion(null);
-  };
-
   const handleFilterChange = (e) => {
     setFiltro(e.target.value);
   };
@@ -248,12 +227,16 @@ const Evaluacion = () => {
     } else if (filtro === 'estado') {
       return a.Estado.localeCompare(b.Estado);
     } else if (filtro === 'empleado') {
-      const fullNameA = `${empleado.NombrePila || ''} ${empleado.ApellidoPat || ''}`.trim().toLowerCase();
-      const fullNameB = `${empleado.NombrePila || ''} ${empleado.ApellidoPat || ''}`.trim().toLowerCase();
+      const empleadoA = empleados.find((item) => item.EmpleadoID === a.EmpleadoID) || {};
+      const empleadoB = empleados.find((item) => item.EmpleadoID === b.EmpleadoID) || {};
+      const fullNameA = `${empleadoA.NombrePila || ''} ${empleadoA.ApellidoPat || ''}`.trim().toLowerCase();
+      const fullNameB = `${empleadoB.NombrePila || ''} ${empleadoB.ApellidoPat || ''}`.trim().toLowerCase();
       return fullNameA.localeCompare(fullNameB);
     } else if (filtro === 'evaluador') {
-      const fullNameA = `${evaluador.NombrePila || ''} ${evaluador.ApellidoPat || ''}`.trim().toLowerCase();
-      const fullNameB = `${evaluador.NombrePila || ''} ${evaluador.ApellidoPat || ''}`.trim().toLowerCase();
+      const evaluadorA = evaluadores.find((item) => item.EmpleadoID === a.EvaluadorID) || {};
+      const evaluadorB = evaluadores.find((item) => item.EmpleadoID === b.EvaluadorID) || {};
+      const fullNameA = `${evaluadorA.NombrePila || ''} ${evaluadorA.ApellidoPat || ''}`.trim().toLowerCase();
+      const fullNameB = `${evaluadorB.NombrePila || ''} ${evaluadorB.ApellidoPat || ''}`.trim().toLowerCase();
       return fullNameA.localeCompare(fullNameB);
     } else if (filtro === 'id') {
       return a.EvaluacionID - b.EvaluacionID;
@@ -359,7 +342,7 @@ const Evaluacion = () => {
             const empleado = empleados.find(emp => emp.EmpleadoID === evaluacion.EmpleadoID);
             const evaluador = evaluadores.find(emp => emp.EmpleadoID === evaluacion.EvaluadorID);
             return (
-              <tr key={evaluacion.EvaluacionID} onClick={() => handleDetails(evaluacion)}>
+              <tr key={evaluacion.EvaluacionID} onClick={() => navigate(`/evaluacion/${evaluacion.EvaluacionID}`)}>
                 <td className="center"><strong>{evaluacion.EvaluacionID}</strong></td>
                 <td className="center">{evaluacion.Descripcion}</td>
                 <td className="center">{evaluacion.Fecha}</td>
@@ -367,7 +350,7 @@ const Evaluacion = () => {
                 <td className="center">
                   <div className="empleado-info2">
                     {empleado && empleado.Foto ? (
-                      <img src={empleado.Foto} alt="Foto del empleado" className="empleado-foto2" />
+                      <img src={empleado.Foto.startsWith('http') ? empleado.Foto.replace('http://localhost:8000', SERVER_URL) : `${SERVER_URL}${empleado.Foto.startsWith('/') ? '' : '/'}${empleado.Foto}`} alt="Foto del empleado" className="empleado-foto2" />
                     ) : (
                       <img src={usuarioDefault} alt="Foto del empleado" className="empleado-foto2" />
                     )}
@@ -377,7 +360,7 @@ const Evaluacion = () => {
                 <td className="center">
                   <div className="empleado-info2">
                     {evaluador && evaluador.Foto ? (
-                      <img src={evaluador.Foto} alt="Foto del empleado" className="empleado-foto2" />
+                      <img src={evaluador.Foto.startsWith('http') ? evaluador.Foto.replace('http://localhost:8000', SERVER_URL) : `${SERVER_URL}${evaluador.Foto.startsWith('/') ? '' : '/'}${evaluador.Foto}`} alt="Foto del empleado" className="empleado-foto2" />
                     ) : (
                       <img src={usuarioDefault} alt="Foto del empleado" className="empleado-foto2" />
                     )}
@@ -511,25 +494,6 @@ const Evaluacion = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={isDetailsModalOpen} onClose={handleCloseDetailsModal}>
-        <h2>Detalles de la Evaluación</h2>
-        {selectedEvaluacion && (
-          <div>
-            <p><strong>ID:</strong> {selectedEvaluacion.EvaluacionID}</p>
-            <p><strong>Descripción:</strong> {selectedEvaluacion.Descripcion}</p>
-            <p><strong>Fecha:</strong> {selectedEvaluacion.Fecha}</p>
-            <p><strong>Hora:</strong> {selectedEvaluacion.Hora}</p>
-            <p><strong>Empleado:</strong> {getEmpleadoNameById(selectedEvaluacion.EmpleadoID)}</p>
-            <p><strong>Evaluador:</strong> {getEmpleadoNameById(selectedEvaluacion.EvaluadorID)}</p>
-            <p><strong>Estado:</strong> {selectedEvaluacion.Estado}</p>
-            <p><strong>Calificación:</strong> {selectedEvaluacion.Calificacion}</p>
-            <p><strong>Comentarios:</strong> {selectedEvaluacion.Comentarios}</p>
-          </div>
-        )}
-        <div className="modal-buttons">
-          <button className="cancel-btn" onClick={handleCloseDetailsModal}>Cerrar</button>
-        </div>
-      </Modal>
     </div>
   );
 };
