@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { fetchTareas, createTarea, updateTarea, deleteTarea } from '../api/tarea';
-import { fetchEmpleadosByProyecto, fetchEmpleadoById } from '../api/empleado'; // Importa la nueva función
+import { fetchEmpleados, fetchEmpleadosByProyecto, fetchEmpleadoById } from '../api/empleado';
 import { fetchProyectos } from '../api/proyecto';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
@@ -24,12 +24,14 @@ const TareaPage = () => {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [detailsTarea, setDetailsTarea] = useState(null);
   const [empleados, setEmpleados] = useState([]);
+  const [todosLosEmpleados, setTodosLosEmpleados] = useState([]);
   const [empleadosInfo, setEmpleadosInfo] = useState({}); // Nueva variable para almacenar las fotos y nombres de los empleados
   const [proyectos, setProyectos] = useState([]);
 
   useEffect(() => {
     loadTareas();
     loadProyectos();
+    loadEmpleados();
   }, []);
 
   const loadTareas = async () => {
@@ -51,12 +53,20 @@ const TareaPage = () => {
     setProyectos(data);
   };
 
+  const loadEmpleados = async () => {
+    const data = await fetchEmpleados();
+    const lista = Array.isArray(data) ? data : [];
+    setTodosLosEmpleados(lista);
+    setEmpleados(lista);
+  };
+
   const loadEmpleadosAsignados = async (proyectoId) => {
     if (proyectoId) {
       const data = await fetchEmpleadosByProyecto(proyectoId);
-      setEmpleados(data);
+      const asignados = Array.isArray(data) ? data : [];
+      setEmpleados(asignados.length ? asignados : todosLosEmpleados);
     } else {
-      setEmpleados([]);
+      setEmpleados(todosLosEmpleados);
     }
   };
 
