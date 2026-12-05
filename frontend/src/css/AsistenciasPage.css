@@ -108,6 +108,19 @@
   transform: translateY(-1px);
 }
 
+.attendance-dashboard-header .attendance-header-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 560px);
+  gap: 10px;
+}
+
+.attendance-dashboard-header .attendance-header-actions > button {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .attendance-overview {
   margin: -8px 0 22px;
   color: #52636b;
@@ -868,6 +881,11 @@
 
   .attendance-header-actions {
     align-items: stretch;
+  }
+
+  .attendance-dashboard-header .attendance-header-actions {
+    display: flex;
+    width: auto;
   }
 
   .attendance-header-actions > button {
