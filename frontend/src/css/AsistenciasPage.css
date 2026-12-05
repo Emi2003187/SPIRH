@@ -744,6 +744,94 @@
   min-width: 720px;
 }
 
+.attendance-employee-detail-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-top: 28px;
+}
+
+.attendance-employee-detail-page .attendance-eyebrow {
+  color: #5d7c84;
+  letter-spacing: 0.09em;
+}
+
+.attendance-employee-detail-page .asistencia-header {
+  margin-bottom: 18px;
+}
+
+.attendance-employee-detail-page .attendance-subtitle {
+  color: #64777e;
+}
+
+.employee-detail-identity {
+  gap: 16px;
+  padding: 12px 0 20px;
+}
+
+.employee-detail-identity img {
+  width: 56px;
+  height: 56px;
+}
+
+.employee-detail-label {
+  margin-bottom: 4px;
+  color: #6f8288 !important;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.employee-detail-identity strong {
+  color: #334b55;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.employee-schedule-section,
+.employee-history-section {
+  margin-top: 34px;
+}
+
+.employee-detail-section-heading {
+  margin-bottom: 12px;
+}
+
+.employee-detail-section-heading h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.employee-detail-section-heading > span {
+  color: #7a8b90;
+}
+
+.employee-schedule-table,
+.employee-detail-history-table {
+  border: 1px solid #dfe8eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.employee-schedule-table th,
+.employee-detail-history-table th {
+  background: #eef3f5;
+  color: #526b74;
+  font-weight: 700;
+}
+
+.employee-schedule-table td,
+.employee-detail-history-table td {
+  background: #fff;
+}
+
+.attendance-employee-detail-page .attendance-history-empty {
+  border: 1px dashed #c9d9de;
+  border-radius: 8px;
+  background: #fbfcfc;
+  color: #71858b;
+  text-align: center;
+}
+
 @media (max-width: 780px) {
   .asistencia-container {
     padding: 20px 18px 36px;
