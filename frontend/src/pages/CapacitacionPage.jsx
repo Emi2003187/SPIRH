@@ -375,12 +375,14 @@ const CapacitacionPage = () => {
                 </td>
                 <td className="center">{capacitador ? `${capacitador.NombrePila} ${capacitador.ApellidoPat}` : ''}</td>
                 <td className="actions-cell">
-                  <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(capacitacion); }}>
-                    <img src={lapiz} alt="Editar" />
-                  </button>
-                  <button className="delete-btn" onClick={(e) => { e.stopPropagation(); handleDelete(capacitacion); }}>
-                    <img src={basura} alt="Eliminar" />
-                  </button>
+                  <div className="actions-buttons">
+                    <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(capacitacion); }}>
+                      <img src={lapiz} alt="Editar" />
+                    </button>
+                    <button className="delete-btn" onClick={(e) => { e.stopPropagation(); handleDelete(capacitacion); }}>
+                      <img src={basura} alt="Eliminar" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             );

@@ -55,6 +55,59 @@
   .delete-btn:hover {
     color: #dc3545;
   }
+
+  /* Aislar las acciones de esta tabla de los estilos compartidos del sistema. */
+  .capacitacion-table td.actions-cell {
+    display: table-cell !important;
+    width: 14% !important;
+    min-width: 150px;
+    padding: 8px 12px !important;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .capacitacion-table td.actions-cell .actions-buttons {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px !important;
+    width: 100%;
+    min-width: 126px;
+  }
+
+  .capacitacion-table td.actions-cell .actions-buttons > button.edit-btn,
+  .capacitacion-table td.actions-cell .actions-buttons > button.delete-btn {
+    display: inline-flex !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    box-sizing: border-box;
+  }
+
+  .capacitacion-table td.actions-cell .actions-buttons > button.edit-btn {
+    background-color: #21b7e6 !important;
+  }
+
+  .capacitacion-table td.actions-cell .actions-buttons > button.delete-btn {
+    background-color: #ed1515 !important;
+  }
+
+  .capacitacion-table td.actions-cell .actions-buttons > button.edit-btn img,
+  .capacitacion-table td.actions-cell .actions-buttons > button.delete-btn img {
+    display: block !important;
+    width: 28px !important;
+    height: 28px !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
+    padding: 0 !important;
+    object-fit: contain;
+  }
   
   .error-message {
     color: red;
