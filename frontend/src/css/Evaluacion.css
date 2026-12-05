@@ -338,7 +338,8 @@
   /* Formato de constancia para el PDF de evaluaciones. */
   .pdf-constancia {
     width: 760px;
-    min-height: 1080px;
+    height: 1050px;
+    min-height: 1050px;
     padding: 28px;
     box-sizing: border-box;
     background: #f4f8f9;
@@ -348,7 +349,8 @@
 
   .constancia-frame {
     position: relative;
-    min-height: 1024px;
+    height: 994px;
+    min-height: 994px;
     padding: 42px 46px 30px;
     box-sizing: border-box;
     border: 2px solid #1e6678;
