@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import { createAsistencia, fetchAsistencias } from '../api/Asistencias';
 import { fetchEmpleados } from '../api/empleado';
@@ -236,10 +236,10 @@ const AsistenciasPage = () => {
             {filteredEmployees.map((empleado) => {
               const latest = latestRecordForEmployee(empleado.EmpleadoID);
               return (
-                <button
+                <Link
                   className="employee-attendance-summary employee-attendance-row-button"
                   key={empleado.EmpleadoID}
-                  onClick={() => navigate(`/asistencias/empleado/${empleado.EmpleadoID}`)}
+                  to={`/asistencias/empleado/${empleado.EmpleadoID}`}
                 >
                   <span className="employee-identity">
                     <img src={getPhotoUrl(empleado.Foto)} alt={`Foto de ${getEmployeeName(empleado)}`} />
@@ -256,7 +256,7 @@ const AsistenciasPage = () => {
                     {latest?.Estado || 'Sin registro'}
                   </span>
                   <span className="employee-chevron" aria-hidden="true">→</span>
-                </button>
+                </Link>
               );
             })}
           </div>
