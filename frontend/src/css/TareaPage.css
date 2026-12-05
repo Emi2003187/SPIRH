@@ -37,15 +37,49 @@
 }
 
 .actions-cell {
+  width: 14%;
+  padding: 8px 12px !important;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.actions-buttons {
   display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 10px;
+  width: 100%;
 }
 
 .edit-btn, .delete-btn {
-  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  color: #fff;
   border: none;
   cursor: pointer;
   font-size: 18px;
+}
+
+.edit-btn {
+  background-color: #21b7e6;
+}
+
+.delete-btn {
+  background-color: #ed1515;
+}
+
+.edit-btn img, .delete-btn img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .edit-btn:hover {
@@ -53,7 +87,11 @@
 }
 
 .delete-btn:hover {
-  color: #dc3545;
+  background-color: #c90f0f;
+}
+
+.edit-btn:hover {
+  background-color: #1598c2;
 }
 
 .error-message {

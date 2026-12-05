@@ -253,12 +253,14 @@ const TareaPage = () => {
                 </td>
                 <td className="center">{getProyectoNombre(tarea.ProyectoID)}</td>
                 <td className="actions-cell">
-                  <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(tarea); }}>
-                    <img src={lapiz} alt="Editar" />
-                  </button>
-                  <button className="delete-btn" onClick={(e) => { e.stopPropagation(); handleDelete(tarea); }}>
-                    <img src={basura} alt="Eliminar" />
-                  </button>
+                  <div className="actions-buttons">
+                    <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(tarea); }}>
+                      <img src={lapiz} alt="Editar" />
+                    </button>
+                    <button className="delete-btn" onClick={(e) => { e.stopPropagation(); handleDelete(tarea); }}>
+                      <img src={basura} alt="Eliminar" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             );
