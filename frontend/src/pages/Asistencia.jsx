@@ -231,28 +231,9 @@ const AsistenciasPage = () => {
         </div>
       </header>
 
-      <section className="attendance-summary" aria-label="Resumen de asistencias">
-        <div className="attendance-summary-card">
-          <span className="attendance-summary-label">Usuarios</span>
-          <strong>{empleados.length}</strong>
-          <small>Personal registrado</small>
-        </div>
-        <div className="attendance-summary-card attendance-summary-card-highlight">
-          <span className="attendance-summary-label">Presentes hoy</span>
-          <strong>{presentToday}</strong>
-          <small>Entradas registradas</small>
-        </div>
-        <div className="attendance-summary-card">
-          <span className="attendance-summary-label">Salidas pendientes</span>
-          <strong>{pendingExit}</strong>
-          <small>Requieren registro de salida</small>
-        </div>
-        <div className="attendance-summary-card">
-          <span className="attendance-summary-label">Registros</span>
-          <strong>{asistencias.length}</strong>
-          <small>Historial disponible</small>
-        </div>
-      </section>
+      <p className="attendance-overview" aria-label="Resumen de asistencias">
+        {empleados.length} usuarios registrados <span>·</span> {presentToday} presentes hoy <span>·</span> {pendingExit} salidas pendientes <span>·</span> {asistencias.length} registros disponibles
+      </p>
 
       <section className="attendance-panel">
         <div className="attendance-toolbar">
@@ -340,22 +321,11 @@ const AsistenciasPage = () => {
                       </div>
 
                       {latest && (
-                        <div className="attendance-detail-grid">
-                          <div className="attendance-detail-stat">
-                            <span>Entrada</span>
-                            <strong>{formatTime(latest.HoraLlegada)}</strong>
-                            <small>{formatDate(latest.Fecha)}</small>
-                          </div>
-                          <div className="attendance-detail-stat">
-                            <span>Salida</span>
-                            <strong>{formatTime(latest.HoraSalida)}</strong>
-                            <small>{latest.HoraSalida ? 'Salida registrada' : 'Pendiente de registrar'}</small>
-                          </div>
-                          <div className="attendance-detail-stat">
-                            <span>Estado</span>
-                            <strong>{latest.Estado || 'Sin estado'}</strong>
-                            <small>Última jornada</small>
-                          </div>
+                        <div className="attendance-detail-line" aria-label="Última jornada">
+                          <span><strong>Entrada:</strong> {formatTime(latest.HoraLlegada)}</span>
+                          <span><strong>Salida:</strong> {formatTime(latest.HoraSalida)}</span>
+                          <span><strong>Estado:</strong> {latest.Estado || 'Sin estado'}</span>
+                          <span><strong>Fecha:</strong> {formatDate(latest.Fecha)}</span>
                         </div>
                       )}
 
