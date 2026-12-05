@@ -291,7 +291,7 @@ const ProyectoPage = () => {
               <td className='center'>{proyecto.FechaInicio}</td>
               <td className='center'>{proyecto.FechaFin}</td>
               <td className='center'>{getAreaTrabajoName(proyecto.AreaTrabajoID)}</td>
-              <td>
+              <td className="progress-cell">
                 <div className="progress-bar">
                   <div className="progress" style={{ width: `${proyecto.Progreso}%` }} data-percent={`${proyecto.Progreso}%`}>
                     {proyecto.Progreso}%
@@ -299,18 +299,20 @@ const ProyectoPage = () => {
                 </div>
               </td>
               <td className="actions-cell">
-                <button className="edit-btn" onClick={(e) => {
-                  e.stopPropagation();
-                  handleEdit(proyecto);
-                }}>
-                  <img src={lapiz} alt="Editar" className="crud-icon" />
-                </button>
-                <button className="delete-btn" onClick={(e) => {
-                  e.stopPropagation();
-                  handleDelete(proyecto);
-                }}>
-                  <img src={basura} alt="Eliminar" className="crud-icon" />
-                </button>
+                <div className="actions-buttons">
+                  <button className="edit-btn" onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(proyecto);
+                  }}>
+                    <img src={lapiz} alt="Editar" className="crud-icon" />
+                  </button>
+                  <button className="delete-btn" onClick={(e) => {
+                    e.stopPropagation();
+                    handleDelete(proyecto);
+                  }}>
+                    <img src={basura} alt="Eliminar" className="crud-icon" />
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

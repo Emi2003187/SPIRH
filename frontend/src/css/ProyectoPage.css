@@ -18,6 +18,8 @@
   .proyecto-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 1280px;
   }
   
   .proyecto-table th,
@@ -41,6 +43,15 @@
     gap: 30px;
     justify-content: center;
   }
+
+  .proyecto-table th:nth-child(1), .proyecto-table td:nth-child(1) { width: 4%; }
+  .proyecto-table th:nth-child(2), .proyecto-table td:nth-child(2) { width: 16%; }
+  .proyecto-table th:nth-child(3), .proyecto-table td:nth-child(3) { width: 28%; }
+  .proyecto-table th:nth-child(4), .proyecto-table td:nth-child(4) { width: 8%; }
+  .proyecto-table th:nth-child(5), .proyecto-table td:nth-child(5) { width: 8%; }
+  .proyecto-table th:nth-child(6), .proyecto-table td:nth-child(6) { width: 15%; }
+  .proyecto-table th:nth-child(7), .proyecto-table td:nth-child(7) { width: 7%; }
+  .proyecto-table th:nth-child(8), .proyecto-table td:nth-child(8) { width: 14%; }
   
   .edit-btn img,
   .delete-btn img {
@@ -103,6 +114,67 @@
     overflow: hidden;
     position: relative;
     height: 20px;
+  }
+
+  .proyecto-table td.progress-cell {
+    min-width: 90px;
+    padding: 8px 10px;
+    vertical-align: middle;
+  }
+
+  /* Aislar las acciones de la tabla de proyectos de los estilos globales. */
+  .proyecto-table td.actions-cell {
+    display: table-cell !important;
+    width: 14% !important;
+    min-width: 176px;
+    padding: 8px 12px !important;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .proyecto-table td.actions-cell .actions-buttons {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px !important;
+    width: 100%;
+    min-width: 106px;
+  }
+
+  .proyecto-table td.actions-cell .actions-buttons > button.edit-btn,
+  .proyecto-table td.actions-cell .actions-buttons > button.delete-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    box-sizing: border-box;
+  }
+
+  .proyecto-table td.actions-cell .actions-buttons > button.edit-btn {
+    background-color: #21b7e6 !important;
+  }
+
+  .proyecto-table td.actions-cell .actions-buttons > button.delete-btn {
+    background-color: #ed1515 !important;
+  }
+
+  .proyecto-table td.actions-cell .actions-buttons > button.edit-btn img,
+  .proyecto-table td.actions-cell .actions-buttons > button.delete-btn img {
+    display: block !important;
+    width: 28px !important;
+    height: 28px !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
+    padding: 0 !important;
+    object-fit: contain;
   }
   
   .tooltip {
