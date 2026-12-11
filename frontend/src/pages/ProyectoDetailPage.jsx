@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchProyectos, fetchAreasTrabajo } from '../api/proyecto';
-import { fetchEmpleadosProyecto } from '../api/empleadoProyecto';
-import { fetchEmpleadoById } from '../api/empleado';
+import { addEmpleadoToProyecto, fetchEmpleadosProyecto } from '../api/empleadoProyecto';
+import { fetchEmpleadoById, fetchEmpleadosByAreaTrabajoAndRol } from '../api/empleado';
 import { createTarea, deleteTarea, fetchTareas, updateTarea } from '../api/tarea';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
@@ -45,6 +45,10 @@ const ProyectoDetailPage = () => {
   const [editingTaskId, setEditingTaskId] = useState(null);
   const [isDeleteTaskModalOpen, setIsDeleteTaskModalOpen] = useState(false);
   const [taskToDelete, setTaskToDelete] = useState(null);
+  const [isAssignEmployeeModalOpen, setIsAssignEmployeeModalOpen] = useState(false);
+  const [availableEmployees, setAvailableEmployees] = useState([]);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState('');
+  const [employeeError, setEmployeeError] = useState('');
   const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
   const [taskError, setTaskError] = useState('');
 
@@ -168,6 +172,42 @@ const ProyectoDetailPage = () => {
     }
   };
 
+  const openAssignEmployeeModal = async () => {
+    setEmployeeError('');
+    setSelectedEmployeeId('');
+    try {
+      const employees = await fetchEmpleadosByAreaTrabajoAndRol(proyecto.AreaTrabajoID, 'Empleado');
+      const assignedIds = new Set(personas.map((item) => Number(item.Empleado)));
+      setAvailableEmployees(employees.filter((employee) => !assignedIds.has(Number(employee.EmpleadoID))));
+      setIsAssignEmployeeModalOpen(true);
+    } catch (error) {
+      console.error('Error cargando empleados disponibles:', error);
+      setEmployeeError('No se pudieron cargar los empleados disponibles.');
+    }
+  };
+
+  const closeAssignEmployeeModal = () => {
+    setIsAssignEmployeeModalOpen(false);
+    setSelectedEmployeeId('');
+    setEmployeeError('');
+  };
+
+  const handleAssignEmployee = async () => {
+    if (!selectedEmployeeId) {
+      setEmployeeError('Selecciona un empleado.');
+      return;
+    }
+    try {
+      await addEmpleadoToProyecto({ Empleado: selectedEmployeeId, Proyecto: id, FechaAsignacion: new Date().toISOString().split('T')[0] });
+      closeAssignEmployeeModal();
+      await loadData();
+      toast.success('Empleado asignado al proyecto.');
+    } catch (error) {
+      console.error('Error asignando empleado:', error);
+      setEmployeeError('No se pudo asignar el empleado.');
+    }
+  };
+
   if (isLoading) return <main className="admin-detail-page"><p className="admin-detail-feedback">Cargando detalle...</p></main>;
   if (hasError || !proyecto) return <main className="admin-detail-page"><button className="admin-detail-back" onClick={() => navigate('/proyecto')}>← Volver a proyectos</button><p className="admin-detail-feedback">No se encontró el proyecto.</p></main>;
 
@@ -198,7 +238,7 @@ const ProyectoDetailPage = () => {
       <section className="admin-detail-section">
         <div className="admin-detail-section-heading project-task-heading">
           <div><p className="admin-detail-kicker">Trabajo</p><h2>Tareas del proyecto</h2></div>
-          <div className="project-task-actions"><div className="project-task-summary"><strong>{tareas.length}</strong><span>tareas · {tareasTerminadas} terminadas</span></div><button type="button" className="project-add-task-btn" onClick={openCreateTaskModal}>+ Nueva tarea</button></div>
+          <div className="project-task-actions"><div className="project-task-summary"><strong>{tareas.length}</strong><span>tareas · {tareasTerminadas} terminadas</span></div><button type="button" className="project-assign-employee-btn" onClick={openAssignEmployeeModal}>+ Asignar empleado</button><button type="button" className="project-add-task-btn" onClick={openCreateTaskModal}>+ Nueva tarea</button></div>
         </div>
         {tareas.length ? (
           <div className="project-detail-task-list">
@@ -287,6 +327,22 @@ const ProyectoDetailPage = () => {
         <div className="modal-buttons">
           <button type="button" className="cancel-btn" onClick={closeDeleteTaskModal}>Cancelar</button>
           <button type="button" className="project-task-delete-confirm" onClick={handleDeleteTask}>Eliminar</button>
+        </div>
+      </Modal>
+
+      <Modal isOpen={isAssignEmployeeModalOpen} onClose={closeAssignEmployeeModal}>
+        <h2>Asignar empleado</h2>
+        <p className="project-assignment-modal-copy">El empleado podrá recibir tareas de este proyecto después de ser asignado.</p>
+        <label htmlFor="project-employee-select">Empleado disponible</label>
+        <select id="project-employee-select" value={selectedEmployeeId} onChange={(event) => setSelectedEmployeeId(event.target.value)}>
+          <option value="">Selecciona un empleado</option>
+          {availableEmployees.map((employee) => <option key={employee.EmpleadoID} value={employee.EmpleadoID}>{employee.NombrePila} {employee.ApellidoPat}</option>)}
+        </select>
+        {!availableEmployees.length && <p className="project-task-form-note">No hay empleados disponibles del área que aún no estén asignados.</p>}
+        {employeeError && <div className="error-message">{employeeError}</div>}
+        <div className="modal-buttons">
+          <button type="button" className="cancel-btn" onClick={closeAssignEmployeeModal}>Cancelar</button>
+          <button type="button" className="register-btn" onClick={handleAssignEmployee} disabled={!availableEmployees.length}>Asignar</button>
         </div>
       </Modal>
     </main>

@@ -7,6 +7,17 @@ class TareaSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('El progreso debe estar entre 0 y 100.')
         return value
 
+    def validate(self, attrs):
+        proyecto = attrs.get('ProyectoID') or getattr(self.instance, 'ProyectoID', None)
+        empleado = attrs.get('EmpleadoID') or getattr(self.instance, 'EmpleadoID', None)
+        if proyecto and empleado:
+            asignado = proyecto.proyectos_realizados.filter(Empleado=empleado).exists()
+            if not asignado:
+                raise serializers.ValidationError({
+                    'EmpleadoID': 'El empleado debe estar asignado al proyecto antes de recibir tareas.'
+                })
+        return attrs
+
     class Meta:
         model = ccp_Tarea
         fields = '__all__'
