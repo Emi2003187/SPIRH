@@ -32,6 +32,18 @@ class EmpleadoViewSet(viewsets.ModelViewSet):
         )
         serializer = EmpleadoSerializer(empleados, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['get'])
+    def by_area_trabajo(self, request):
+        area_trabajo_id = request.query_params.get('area_trabajo_id')
+        if not area_trabajo_id:
+            return Response({"error": "area_trabajo_id es requerido."}, status=status.HTTP_400_BAD_REQUEST)
+
+        empleados = emp_Empleado.objects.filter(
+            Puesto__Departamento__AreaTrabajo=area_trabajo_id
+        ).distinct()
+        serializer = EmpleadoSerializer(empleados, many=True)
+        return Response(serializer.data)
     
     @action(detail=False, methods=['get'])
     def by_proyecto(self, request):

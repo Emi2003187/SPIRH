@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchProyectos, fetchAreasTrabajo } from '../api/proyecto';
 import { addEmpleadoToProyecto, fetchEmpleadosProyecto } from '../api/empleadoProyecto';
-import { fetchEmpleadoById, fetchEmpleadosByAreaTrabajoAndRol } from '../api/empleado';
+import { fetchEmpleadoById, fetchEmpleadosByAreaTrabajo } from '../api/empleado';
 import { createTarea, deleteTarea, fetchTareas, updateTarea } from '../api/tarea';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
@@ -176,7 +176,7 @@ const ProyectoDetailPage = () => {
     setEmployeeError('');
     setSelectedEmployeeId('');
     try {
-      const employees = await fetchEmpleadosByAreaTrabajoAndRol(proyecto.AreaTrabajoID, 'Empleado');
+      const employees = await fetchEmpleadosByAreaTrabajo(proyecto.AreaTrabajoID);
       const assignedIds = new Set(personas.map((item) => Number(item.Empleado)));
       setAvailableEmployees(employees.filter((employee) => !assignedIds.has(Number(employee.EmpleadoID))));
       setIsAssignEmployeeModalOpen(true);

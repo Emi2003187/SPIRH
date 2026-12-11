@@ -61,6 +61,12 @@ export const fetchEmpleadosByAreaTrabajoAndRol = async (areaTrabajoId, rol) => {
   return data;
 };
 
+export const fetchEmpleadosByAreaTrabajo = async (areaTrabajoId) => {
+  const response = await fetch(`${BASE_URL}by_area_trabajo/?area_trabajo_id=${areaTrabajoId}`);
+  const data = await response.json();
+  return Array.isArray(data) ? data : [];
+};
+
 export const fetchEmpleadosByProyecto = async (proyectoId) => {
   const response = await fetch(`${BASE_URL}by_proyecto/?proyecto_id=${proyectoId}`);
   const data = await response.json();
