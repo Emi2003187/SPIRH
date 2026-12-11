@@ -70,14 +70,13 @@ const ProyectoPage = () => {
 
   const handleCreate = async () => {
     try {
-      const { Nombre, Descripcion, FechaInicio, FechaFin, Progreso, AreaTrabajoID } = currentProyecto;
-      if (!Nombre || !Descripcion || !FechaInicio || !FechaFin || Progreso === '' || !AreaTrabajoID) {
+      const { Nombre, Descripcion, FechaInicio, FechaFin, AreaTrabajoID } = currentProyecto;
+      if (!Nombre || !Descripcion || !FechaInicio || !FechaFin || !AreaTrabajoID) {
         setErrors({
           Nombre: !Nombre ? "Este campo es requerido." : '',
           Descripcion: !Descripcion ? "Este campo es requerido." : '',
           FechaInicio: !FechaInicio ? "Este campo es requerido." : '',
           FechaFin: !FechaFin ? "Este campo es requerido." : '',
-          Progreso: Progreso === '' ? "Este campo es requerido." : '',
           AreaTrabajoID: !AreaTrabajoID ? "Este campo es requerido." : '',
         });
         return;
@@ -99,14 +98,13 @@ const ProyectoPage = () => {
 
   const handleUpdate = async () => {
     try {
-      const { Nombre, Descripcion, FechaInicio, FechaFin, Progreso, AreaTrabajoID } = currentProyecto;
-      if (!Nombre || !Descripcion || !FechaInicio || !FechaFin || Progreso === '' || !AreaTrabajoID) {
+      const { Nombre, Descripcion, FechaInicio, FechaFin, AreaTrabajoID } = currentProyecto;
+      if (!Nombre || !Descripcion || !FechaInicio || !FechaFin || !AreaTrabajoID) {
         setErrors({
           Nombre: !Nombre ? "Este campo es requerido." : '',
           Descripcion: !Descripcion ? "Este campo es requerido." : '',
           FechaInicio: !FechaInicio ? "Este campo es requerido." : '',
           FechaFin: !FechaFin ? "Este campo es requerido." : '',
-          Progreso: Progreso === '' ? "Este campo es requerido." : '',
           AreaTrabajoID: !AreaTrabajoID ? "Este campo es requerido." : '',
         });
         return;
@@ -359,25 +357,6 @@ const ProyectoPage = () => {
               onChange={(e) => setCurrentProyecto({ ...currentProyecto, FechaFin: e.target.value })}
             />
             {errors.FechaFin && <span className="error">{errors.FechaFin}</span>}
-          </label>
-          <label>
-            Progreso:
-            {isEditing ? (
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={currentProyecto.Progreso}
-                onChange={(e) => setCurrentProyecto({ ...currentProyecto, Progreso: e.target.value })}
-              />
-            ) : (
-              <input
-                type="text"
-                value="0"
-                readOnly
-              />
-            )}
-            {errors.Progreso && <span className="error">{errors.Progreso}</span>}
           </label>
           <label>
             Área de Trabajo:

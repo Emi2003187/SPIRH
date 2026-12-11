@@ -18,9 +18,8 @@ class ccp_Proyecto(models.Model):
         total_tareas = tareas.count()
         if total_tareas == 0:
             return 0
-        tareas_terminadas = tareas.filter(Estado='Terminado').count()
-        progreso = (tareas_terminadas / total_tareas) * 100
-        return round(progreso, 2)
+        progreso = sum(tarea.Progreso for tarea in tareas) / total_tareas
+        return round(progreso)
     
     def actualizar_progreso(self):
         self.Progreso = self.calcular_progreso()

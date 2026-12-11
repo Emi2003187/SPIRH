@@ -24,6 +24,7 @@ class TareaViewSet(viewsets.ModelViewSet):
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
         instance = self.get_object()
+        proyecto_anterior = instance.ProyectoID
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
@@ -32,6 +33,8 @@ class TareaViewSet(viewsets.ModelViewSet):
         tarea = serializer.instance
         proyecto = tarea.ProyectoID
         self.actualizar_progreso_proyecto(proyecto)
+        if proyecto_anterior.ProyectoID != proyecto.ProyectoID:
+            self.actualizar_progreso_proyecto(proyecto_anterior)
 
         if getattr(instance, '_prefetched_objects_cache', None):
             instance._prefetched_objects_cache = {}
@@ -54,7 +57,5 @@ class TareaViewSet(viewsets.ModelViewSet):
         if total_tareas == 0:
             proyecto.Progreso = 0
         else:
-            tareas_terminadas = tareas.filter(Estado='Terminado').count()
-            progreso = (tareas_terminadas / total_tareas) * 100
-            proyecto.Progreso = progreso
+            proyecto.Progreso = round(sum(tarea.Progreso for tarea in tareas) / total_tareas)
         proyecto.save()

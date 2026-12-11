@@ -84,7 +84,7 @@ const TareaDetailPage = () => {
     );
   }
 
-  const progreso = Math.max(0, Math.min(100, Number(proyecto?.Progreso) || 0));
+  const progreso = Math.max(0, Math.min(100, Number(tarea.Progreso) || 0));
 
   return (
     <main className="tarea-detail-page">
@@ -116,11 +116,11 @@ const TareaDetailPage = () => {
         <div className="task-detail-section-heading">
           <div>
             <p className="task-detail-kicker">Seguimiento</p>
-            <h2>Avance del proyecto</h2>
+            <h2>Avance de la tarea</h2>
           </div>
           <strong>{progreso}%</strong>
         </div>
-        <div className="task-progress-track" aria-label={`Avance del proyecto: ${progreso}%`}>
+        <div className="task-progress-track" aria-label={`Avance de la tarea: ${progreso}%`}>
           <span style={{ width: `${progreso}%` }} />
         </div>
         <div className="task-detail-dates">

@@ -14,8 +14,9 @@ import usuario from '../assets/usuario.png';
 const TareaPage = () => {
   const navigate = useNavigate();
   const [tareas, setTareas] = useState([]);
-  const [currentTarea, setCurrentTarea] = useState({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
-  const [errors, setErrors] = useState({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
+  const emptyTarea = { Descripcion: '', Estado: 'Por Hacer', Progreso: 0, EmpleadoID: '', ProyectoID: '' };
+  const [currentTarea, setCurrentTarea] = useState(emptyTarea);
+  const [errors, setErrors] = useState({ Descripcion: '', Estado: '', Progreso: '', EmpleadoID: '', ProyectoID: '' });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentId, setCurrentId] = useState(null);
@@ -71,11 +72,12 @@ const TareaPage = () => {
   };
 
   const handleCreate = async () => {
-    const { Descripcion, Estado, EmpleadoID, ProyectoID } = currentTarea;
+    const { Descripcion, Estado, Progreso, EmpleadoID, ProyectoID } = currentTarea;
     if (!Descripcion || !Estado || !EmpleadoID || !ProyectoID) {
       setErrors({
         Descripcion: !Descripcion ? 'Este campo es requerido.' : '',
         Estado: !Estado ? 'Este campo es requerido.' : '',
+        Progreso: Progreso < 0 || Progreso > 100 ? 'Debe estar entre 0 y 100.' : '',
         EmpleadoID: !EmpleadoID ? 'Este campo es requerido.' : '',
         ProyectoID: !ProyectoID ? 'Este campo es requerido.' : '',
       });
@@ -83,19 +85,21 @@ const TareaPage = () => {
     }
 
     await createTarea(currentTarea);
-    setCurrentTarea({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
-    setErrors({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
+    setCurrentTarea(emptyTarea);
+    setErrors({ Descripcion: '', Estado: '', Progreso: '', EmpleadoID: '', ProyectoID: '' });
     setIsModalOpen(false);
     toast.success('Tarea creada correctamente.');
     loadTareas();
+    loadProyectos();
 };
 
   const handleUpdate = async () => {
-    const { Descripcion, Estado, EmpleadoID, ProyectoID } = currentTarea;
+    const { Descripcion, Estado, Progreso, EmpleadoID, ProyectoID } = currentTarea;
     if (!Descripcion || !Estado || !EmpleadoID || !ProyectoID) {
       setErrors({
         Descripcion: !Descripcion ? 'Este campo es requerido.' : '',
         Estado: !Estado ? 'Este campo es requerido.' : '',
+        Progreso: Progreso < 0 || Progreso > 100 ? 'Debe estar entre 0 y 100.' : '',
         EmpleadoID: !EmpleadoID ? 'Este campo es requerido.' : '',
         ProyectoID: !ProyectoID ? 'Este campo es requerido.' : '',
       });
@@ -103,12 +107,13 @@ const TareaPage = () => {
     }
 
     await updateTarea(currentId, currentTarea);
-    setCurrentTarea({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
-    setErrors({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
+    setCurrentTarea(emptyTarea);
+    setErrors({ Descripcion: '', Estado: '', Progreso: '', EmpleadoID: '', ProyectoID: '' });
     setIsModalOpen(false);
     setIsEditing(false);
     toast.success('Tarea actualizada correctamente.');
     loadTareas();
+    loadProyectos();
   };
 
   const handleEdit = (tarea) => {
@@ -130,11 +135,12 @@ const TareaPage = () => {
     toast.success('Tarea eliminada correctamente.');
     setIsDeleteModalOpen(false);
     loadTareas();
+    loadProyectos();
   };
 
   const handleCloseModal = () => {
-    setCurrentTarea({ Descripcion: '', Estado: 'Por Hacer', EmpleadoID: '', ProyectoID: '' });
-    setErrors({ Descripcion: '', Estado: '', EmpleadoID: '', ProyectoID: '' });
+    setCurrentTarea(emptyTarea);
+    setErrors({ Descripcion: '', Estado: '', Progreso: '', EmpleadoID: '', ProyectoID: '' });
     setIsModalOpen(false);
     setIsEditing(false);
   };
@@ -155,6 +161,12 @@ const TareaPage = () => {
     const proyectoId = e.target.value;
     setCurrentTarea({ ...currentTarea, ProyectoID: proyectoId });
     loadEmpleadosAsignados(proyectoId); // Cargar empleados asignados al proyecto seleccionado
+  };
+
+  const handleProgressChange = (value) => {
+    const progreso = Number(value);
+    const Estado = progreso <= 0 ? 'Por Hacer' : progreso >= 100 ? 'Terminado' : 'En Proceso';
+    setCurrentTarea({ ...currentTarea, Progreso: progreso, Estado });
   };
 
   const getEmpleadoNombreCompleto = (empleadoID) => {
@@ -222,6 +234,7 @@ const TareaPage = () => {
             <th>#</th>
             <th>Descripción</th>
             <th>Estado</th>
+            <th>Avance</th>
             <th>Empleado asignado</th>
             <th>Proyecto</th>
             <th>Acciones</th>
@@ -244,6 +257,12 @@ const TareaPage = () => {
                 <td className="center">{tarea.Descripcion}</td>
                 <td className="center">
                   <span className={`estado-text2 ${estadoClass}`}>{tarea.Estado}</span>
+                </td>
+                <td className="task-progress-cell">
+                  <div className="task-progress-bar" aria-label={`Avance de la tarea: ${tarea.Progreso || 0}%`}>
+                    <span style={{ width: `${Math.max(0, Math.min(100, Number(tarea.Progreso) || 0))}%` }} />
+                  </div>
+                  <strong>{tarea.Progreso || 0}%</strong>
                 </td>
                 <td className="center">
                   <div className="empleado-info3">
@@ -280,7 +299,11 @@ const TareaPage = () => {
         {errors.Descripcion && <div className="error-message">{errors.Descripcion}</div>}
         <label>Estado</label>
         {isEditing ? (
-          <select onChange={(e) => setCurrentTarea({ ...currentTarea, Estado: e.target.value })} value={currentTarea.Estado}>
+          <select onChange={(e) => {
+            const Estado = e.target.value;
+            const Progreso = Estado === 'Por Hacer' ? 0 : Estado === 'Terminado' ? 100 : currentTarea.Progreso;
+            setCurrentTarea({ ...currentTarea, Estado, Progreso });
+          }} value={currentTarea.Estado}>
             <option value="">Seleccionar estado</option>
             <option value="Por Hacer">Por Hacer</option>
             <option value="En Proceso">En proceso</option>
@@ -295,6 +318,16 @@ const TareaPage = () => {
           />
         )}
         {errors.Estado && <div className="error-message">{errors.Estado}</div>}
+        <label>Avance de la tarea: {currentTarea.Progreso || 0}%</label>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={currentTarea.Progreso || 0}
+          onChange={(e) => handleProgressChange(e.target.value)}
+        />
+        {errors.Progreso && <div className="error-message">{errors.Progreso}</div>}
         <label>Empleado</label>
         <select
           value={currentTarea.EmpleadoID}

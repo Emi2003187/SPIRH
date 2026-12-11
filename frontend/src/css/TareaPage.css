@@ -243,15 +243,44 @@
 }
 
 .tarea-table th:nth-child(1), .tarea-table td:nth-child(1) { width: 5%; }
-.tarea-table th:nth-child(2), .tarea-table td:nth-child(2) { width: 26%; }
-.tarea-table th:nth-child(3), .tarea-table td:nth-child(3) { width: 11%; }
-.tarea-table th:nth-child(4), .tarea-table td:nth-child(4) { width: 24%; }
-.tarea-table th:nth-child(5), .tarea-table td:nth-child(5) { width: 20%; }
+.tarea-table th:nth-child(2), .tarea-table td:nth-child(2) { width: 23%; }
+.tarea-table th:nth-child(3), .tarea-table td:nth-child(3) { width: 10%; }
+.tarea-table th:nth-child(4), .tarea-table td:nth-child(4) { width: 12%; }
+.tarea-table th:nth-child(5), .tarea-table td:nth-child(5) { width: 22%; }
 .tarea-table th:nth-child(6), .tarea-table td:nth-child(6) { width: 14%; }
+.tarea-table th:nth-child(7), .tarea-table td:nth-child(7) { width: 14%; }
 
 .tarea-table td {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.task-progress-cell {
+  min-width: 120px;
+  text-align: center;
+}
+
+.task-progress-cell > strong,
+.project-detail-task-progress > strong {
+  display: block;
+  margin-top: 5px;
+  color: #168aad;
+  font-size: 13px;
+}
+
+.task-progress-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5edef;
+}
+
+.task-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #168aad;
+  transition: width 0.2s ease;
 }
 
 .empleado-info3 {

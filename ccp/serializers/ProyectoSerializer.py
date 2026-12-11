@@ -5,3 +5,4 @@ class ProyectoSerializer(serializers.ModelSerializer):
     class Meta:
         model = ccp_Proyecto
         fields = '__all__'
+        read_only_fields = ('Progreso',)

@@ -15,6 +15,13 @@ const photoUrl = (foto) => {
   return `${SERVER_URL}${foto.startsWith('/') ? '' : '/'}${foto}`;
 };
 
+const employeeName = (empleado) => (
+  [empleado?.NombrePila, empleado?.ApellidoPat, empleado?.ApellidoMat]
+    .filter(Boolean)
+    .join(' ')
+    .trim() || 'Sin responsable'
+);
+
 const ProjectStatus = ({ progreso }) => {
   if (Number(progreso) >= 100) return 'Completado';
   if (Number(progreso) > 0) return 'En progreso';
@@ -50,10 +57,15 @@ const ProyectoDetailPage = () => {
         ...asignacion,
         empleado: await fetchEmpleadoById(asignacion.Empleado),
       })));
+      const tareasProyecto = todasLasTareas.filter((tarea) => Number(tarea.ProyectoID) === Number(id));
+      const tareasConResponsable = await Promise.all(tareasProyecto.map(async (tarea) => ({
+        ...tarea,
+        empleado: await fetchEmpleadoById(tarea.EmpleadoID),
+      })));
       setProyecto(found);
       setArea(areas.find((item) => Number(item.AreaTrabajoID) === Number(found.AreaTrabajoID)) || null);
       setPersonas(empleadosConDetalles);
-      setTareas(todasLasTareas.filter((tarea) => Number(tarea.ProyectoID) === Number(id)));
+      setTareas(tareasConResponsable);
     } catch (error) {
       console.error('Error cargando el detalle del proyecto:', error);
       setHasError(true);
@@ -68,6 +80,7 @@ const ProyectoDetailPage = () => {
   if (hasError || !proyecto) return <main className="admin-detail-page"><button className="admin-detail-back" onClick={() => navigate('/proyecto')}>← Volver a proyectos</button><p className="admin-detail-feedback">No se encontró el proyecto.</p></main>;
 
   const progreso = Math.max(0, Math.min(100, Number(proyecto.Progreso) || 0));
+  const tareasTerminadas = tareas.filter((tarea) => Number(tarea.Progreso) >= 100).length;
 
   return (
     <main className="admin-detail-page project-detail-page">
@@ -95,8 +108,35 @@ const ProyectoDetailPage = () => {
       </section>
 
       <section className="admin-detail-section">
-        <div className="admin-detail-section-heading"><div><p className="admin-detail-kicker">Trabajo</p><h2>Tareas del proyecto</h2></div><span>{tareas.length} tareas</span></div>
-        {tareas.length ? <div className="project-detail-task-list">{tareas.map((tarea) => <div className="project-detail-task" key={tarea.TareaID}><span>{tarea.Descripcion}</span><strong className={`task-status-${String(tarea.Estado).toLocaleLowerCase().replaceAll(' ', '-')}`}>{tarea.Estado}</strong></div>)}</div> : <p className="admin-detail-empty">Aún no hay tareas registradas.</p>}
+        <div className="admin-detail-section-heading project-task-heading">
+          <div><p className="admin-detail-kicker">Trabajo</p><h2>Tareas del proyecto</h2></div>
+          <div className="project-task-summary"><strong>{tareas.length}</strong><span>tareas · {tareasTerminadas} terminadas</span></div>
+        </div>
+        {tareas.length ? (
+          <div className="project-detail-task-list">
+            {tareas.map((tarea, index) => {
+              const avance = Math.max(0, Math.min(100, Number(tarea.Progreso) || 0));
+              return (
+                <article className="project-detail-task" key={tarea.TareaID}>
+                  <div className="project-detail-task-index">{String(index + 1).padStart(2, '0')}</div>
+                  <div className="project-detail-task-content">
+                    <div className="project-detail-task-main">
+                      <div><span className="project-detail-task-label">Tarea</span><h3>{tarea.Descripcion}</h3></div>
+                      <strong className={`project-task-status task-status-${String(tarea.Estado).toLocaleLowerCase().replaceAll(' ', '-')}`}>{tarea.Estado}</strong>
+                    </div>
+                    <div className="project-detail-task-footer">
+                      <div className="project-task-assignee">
+                        <img src={photoUrl(tarea.empleado?.Foto)} alt={`Foto de ${employeeName(tarea.empleado)}`} />
+                        <div><span>Responsable</span><strong>{employeeName(tarea.empleado)}</strong></div>
+                      </div>
+                      <div className="project-detail-task-progress"><div className="task-progress-bar"><span style={{ width: `${avance}%` }} /></div><strong>{avance}%</strong></div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : <p className="admin-detail-empty">Aún no hay tareas registradas.</p>}
       </section>
     </main>
   );

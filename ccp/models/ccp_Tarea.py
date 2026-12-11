@@ -6,8 +6,18 @@ class ccp_Tarea(models.Model):
     TareaID = models.AutoField(primary_key=True)
     Descripcion = models.TextField()
     Estado = models.CharField(max_length=50)
+    Progreso = models.PositiveSmallIntegerField(default=0)
     EmpleadoID = models.ForeignKey(emp_Empleado, on_delete=models.CASCADE)
     ProyectoID = models.ForeignKey(ccp_Proyecto, on_delete=models.CASCADE, related_name='proyectos')
+
+    def save(self, *args, **kwargs):
+        if self.Progreso <= 0:
+            self.Estado = 'Por Hacer'
+        elif self.Progreso >= 100:
+            self.Estado = 'Terminado'
+        else:
+            self.Estado = 'En Proceso'
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.Descripcion
