@@ -243,12 +243,13 @@
 }
 
 .tarea-table th:nth-child(1), .tarea-table td:nth-child(1) { width: 5%; }
-.tarea-table th:nth-child(2), .tarea-table td:nth-child(2) { width: 23%; }
+.tarea-table th:nth-child(2), .tarea-table td:nth-child(2) { width: 20%; }
 .tarea-table th:nth-child(3), .tarea-table td:nth-child(3) { width: 10%; }
 .tarea-table th:nth-child(4), .tarea-table td:nth-child(4) { width: 12%; }
-.tarea-table th:nth-child(5), .tarea-table td:nth-child(5) { width: 22%; }
-.tarea-table th:nth-child(6), .tarea-table td:nth-child(6) { width: 14%; }
-.tarea-table th:nth-child(7), .tarea-table td:nth-child(7) { width: 14%; }
+.tarea-table th:nth-child(5), .tarea-table td:nth-child(5) { width: 13%; }
+.tarea-table th:nth-child(6), .tarea-table td:nth-child(6) { width: 18%; }
+.tarea-table th:nth-child(7), .tarea-table td:nth-child(7) { width: 10%; }
+.tarea-table th:nth-child(8), .tarea-table td:nth-child(8) { width: 12%; }
 
 .tarea-table td {
   overflow: hidden;
@@ -259,6 +260,8 @@
   min-width: 120px;
   text-align: center;
 }
+
+.task-deadline-cell { color: #52636b; font-size: 13px; }
 
 .task-progress-cell > strong,
 .project-detail-task-progress > strong {

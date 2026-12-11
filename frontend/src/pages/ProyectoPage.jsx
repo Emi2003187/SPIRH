@@ -274,7 +274,7 @@ const ProyectoPage = () => {
             <th>Nombre</th>
             <th>Descripción</th>
             <th>Fecha Inicio</th>
-            <th>Fecha Fin</th>
+            <th>Fecha límite</th>
             <th>Área de Trabajo</th>
             <th>Progreso</th>
             <th>Acciones</th>
@@ -349,7 +349,7 @@ const ProyectoPage = () => {
             {errors.FechaInicio && <span className="error">{errors.FechaInicio}</span>}
           </label>
           <label>
-            Fecha Fin:
+            Fecha límite:
             <input
               type="date"
               min={currentProyecto.FechaInicio}

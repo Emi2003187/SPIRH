@@ -210,6 +210,7 @@
 .project-task-assignee img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #e8eef0; }
 .project-task-assignee span { display: block; margin-bottom: 2px; color: #8a9ba0; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .project-task-assignee strong { display: block; overflow: hidden; color: #52636b; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.project-task-deadline { color: #71858b; font-size: 12px; white-space: nowrap; }
 .project-detail-task-progress { width: min(280px, 42%); }
 .project-detail-task-progress .task-progress-bar { height: 9px; overflow: hidden; border-radius: 999px; background: #e5edef; }
 .project-detail-task-progress .task-progress-bar span { display: block; height: 100%; border-radius: inherit; background: #168aad; transition: width .25s ease; }
@@ -222,6 +223,7 @@
   .project-detail-task { align-items: flex-start; gap: 10px; }
   .project-task-actions { align-items: flex-start; flex-direction: column; gap: 10px; }
   .project-detail-task-footer { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .project-task-deadline { white-space: normal; }
   .project-detail-task-progress { width: 100%; }
 }
 .project-detail-task-progress .task-progress-bar { flex: 1; }

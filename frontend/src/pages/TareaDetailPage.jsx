@@ -110,6 +110,10 @@ const TareaDetailPage = () => {
             <strong>{getEmployeeName(empleado)}</strong>
           </div>
         </div>
+        <div className="task-detail-summary-item">
+          <span>Fecha límite</span>
+          <strong>{formatDate(tarea.FechaLimite)}</strong>
+        </div>
       </section>
 
       <section className="task-detail-progress-section">

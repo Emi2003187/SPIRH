@@ -41,7 +41,7 @@ const ProyectoDetailPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0 });
+  const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
   const [taskError, setTaskError] = useState('');
 
   const loadData = useCallback(async () => {
@@ -84,13 +84,13 @@ const ProyectoDetailPage = () => {
 
   const closeTaskModal = () => {
     setIsTaskModalOpen(false);
-    setNewTask({ Descripcion: '', EmpleadoID: '', Progreso: 0 });
+    setNewTask({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
     setTaskError('');
   };
 
   const handleCreateTask = async () => {
-    if (!newTask.Descripcion.trim() || !newTask.EmpleadoID) {
-      setTaskError('Captura la descripción y selecciona un empleado.');
+    if (!newTask.Descripcion.trim() || !newTask.EmpleadoID || !newTask.FechaLimite) {
+      setTaskError('Captura la descripción, fecha límite y empleado.');
       return;
     }
 
@@ -100,6 +100,7 @@ const ProyectoDetailPage = () => {
         Descripcion: newTask.Descripcion.trim(),
         Estado: progreso >= 100 ? 'Terminado' : progreso > 0 ? 'En Proceso' : 'Por Hacer',
         Progreso: progreso,
+        FechaLimite: newTask.FechaLimite,
         EmpleadoID: newTask.EmpleadoID,
         ProyectoID: id,
       });
@@ -161,6 +162,7 @@ const ProyectoDetailPage = () => {
                         <img src={photoUrl(tarea.empleado?.Foto)} alt={`Foto de ${employeeName(tarea.empleado)}`} />
                         <div><span>Responsable</span><strong>{employeeName(tarea.empleado)}</strong></div>
                       </div>
+                      <span className="project-task-deadline">Límite: {formatDate(tarea.FechaLimite)}</span>
                       <div className="project-detail-task-progress"><div className="task-progress-bar"><span style={{ width: `${avance}%` }} /></div><strong>{avance}%</strong></div>
                     </div>
                   </div>
@@ -195,6 +197,15 @@ const ProyectoDetailPage = () => {
           ))}
         </select>
         {!personas.length && <p className="project-task-form-note">Primero asigna integrantes al proyecto para poder crear tareas.</p>}
+        <label htmlFor="project-task-deadline">Fecha límite</label>
+        <input
+          id="project-task-deadline"
+          type="date"
+          min={proyecto.FechaInicio}
+          max={proyecto.FechaFin}
+          value={newTask.FechaLimite}
+          onChange={(event) => setNewTask({ ...newTask, FechaLimite: event.target.value })}
+        />
         <label htmlFor="project-task-progress">Avance inicial: {newTask.Progreso}%</label>
         <input
           id="project-task-progress"
