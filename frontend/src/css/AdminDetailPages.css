@@ -70,6 +70,45 @@
 }
 
 .project-detail-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.project-detail-tabs { display: flex; gap: 6px; margin-top: 26px; border-bottom: 1px solid #dbe5e8; }
+.project-detail-tabs button { padding: 13px 18px; border: 0; border-bottom: 3px solid transparent; color: #7a8b90; background: transparent; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.project-detail-tabs button:hover { color: #168aad; }
+.project-detail-tabs button.is-active { border-bottom-color: #168aad; color: #168aad; }
+
+.project-schedule-panel { margin-top: 30px; padding: 24px; border: 1px solid #dbe5e8; border-radius: 16px; background: #fff; box-shadow: 0 5px 14px rgba(31, 61, 70, .06); }
+.project-schedule-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 20px; border-bottom: 1px solid #e6eef0; }
+.project-schedule-intro h2 { margin: 0; color: #263942; font-size: 24px; }
+.project-schedule-intro p:last-child { margin: 7px 0 0; color: #71858b; font-size: 13px; }
+.project-schedule-period { padding: 8px 11px; border-radius: 999px; color: #126b88; background: #e7f6f9; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.project-schedule-axis, .project-schedule-row { display: grid; grid-template-columns: minmax(210px, 27%) 1fr minmax(130px, 18%); gap: 18px; align-items: center; }
+.project-schedule-axis { margin-top: 22px; color: #8a9ba0; font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.project-schedule-axis-track { position: relative; height: 30px; }
+.project-schedule-axis-track span { position: absolute; top: 0; transform: translateX(-50%); color: #8a9ba0; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.project-schedule-axis-track span:first-child { transform: none; }
+.project-schedule-axis-track span:last-child { transform: translateX(-100%); }
+.project-schedule-list { border-top: 1px solid #e6eef0; }
+.project-schedule-row { min-height: 76px; padding: 12px 0; border-bottom: 1px solid #edf2f3; }
+.project-schedule-task { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.project-schedule-task > span { color: #a1b0b4; font-size: 12px; font-weight: 800; }
+.project-schedule-task strong, .project-schedule-task small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-schedule-task strong { color: #334b55; font-size: 13px; }
+.project-schedule-task small { margin-top: 4px; color: #8a9ba0; font-size: 11px; }
+.project-schedule-track { position: relative; height: 22px; }
+.project-schedule-grid { position: absolute; inset: 0; border-radius: 999px; background: repeating-linear-gradient(90deg, #edf3f4 0, #edf3f4 1px, transparent 1px, transparent 25%); }
+.project-schedule-bar { position: absolute; top: 5px; left: 0; height: 12px; overflow: hidden; border-radius: 999px; background: #d8eef3; }
+.project-schedule-bar span { display: block; height: 100%; border-radius: inherit; background: #168aad; }
+.project-schedule-bar.is-complete { background: #d9f3e7; }
+.project-schedule-bar.is-complete span { background: #28a56a; }
+.project-schedule-track > i { position: absolute; top: 1px; width: 2px; height: 20px; background: #db3545; }
+.project-schedule-meta { text-align: right; }
+.project-schedule-meta strong, .project-schedule-meta span { display: block; }
+.project-schedule-meta strong { color: #168aad; font-size: 14px; }
+.project-schedule-meta span { margin-top: 3px; color: #71858b; font-size: 11px; }
+.project-schedule-legend { display: flex; gap: 18px; margin-top: 18px; color: #71858b; font-size: 11px; }
+.project-schedule-legend span { display: flex; align-items: center; gap: 6px; }
+.project-schedule-legend i { display: inline-block; width: 14px; height: 8px; border-radius: 999px; }
+.legend-progress { background: #168aad; }
+.legend-deadline { width: 2px !important; height: 14px !important; border-radius: 0 !important; background: #db3545; }
 
 .admin-detail-summary span,
 .admin-detail-score-row span {
@@ -229,6 +268,10 @@
   .admin-detail-header { flex-direction: column; gap: 16px; }
   .admin-detail-summary, .project-detail-summary, .admin-detail-score-row, .admin-detail-people-list { grid-template-columns: 1fr; }
   .project-detail-progress-number { justify-items: start; }
+  .project-schedule-intro { flex-direction: column; }
+  .project-schedule-axis, .project-schedule-row { grid-template-columns: 1fr; gap: 8px; }
+  .project-schedule-axis { display: none; }
+  .project-schedule-meta { display: flex; align-items: center; justify-content: space-between; text-align: left; }
   .project-detail-task { align-items: flex-start; gap: 10px; }
   .project-task-actions { align-items: flex-start; flex-direction: column; gap: 10px; }
   .project-detail-task-footer { align-items: flex-start; flex-direction: column; gap: 14px; }
