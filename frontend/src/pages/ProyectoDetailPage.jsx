@@ -35,7 +35,13 @@ const ProjectSchedule = ({ proyecto, tareas }) => {
   const start = new Date(`${proyecto.FechaInicio}T00:00:00`);
   const end = new Date(`${proyecto.FechaFin}T00:00:00`);
   const total = Math.max(1, end.getTime() - start.getTime());
-  const markers = [0, 25, 50, 75, 100];
+  const months = [];
+  const cursor = new Date(start);
+  cursor.setDate(1);
+  while (cursor <= end && months.length < 18) {
+    months.push(new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(cursor));
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
   const getPosition = (date) => {
     if (!date) return 100;
     const value = new Date(`${date}T00:00:00`).getTime();
@@ -48,19 +54,16 @@ const ProjectSchedule = ({ proyecto, tareas }) => {
         <div><p className="admin-detail-kicker">Planificación</p><h2>Cronograma del proyecto</h2><p>Vista general de las tareas según su fecha límite y avance actual.</p></div>
         <span className="project-schedule-period">{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</span>
       </div>
-      <div className="project-schedule-axis">
-        <div className="project-schedule-axis-label">Tareas</div>
-        <div className="project-schedule-axis-track">{markers.map((marker) => <span key={marker} style={{ left: `${marker}%` }}>{marker === 0 ? formatDate(proyecto.FechaInicio) : marker === 100 ? formatDate(proyecto.FechaFin) : `${marker}%`}</span>)}</div>
-      </div>
-      {tareas.length ? <div className="project-schedule-list">{[...tareas].sort((a, b) => String(a.FechaLimite || '').localeCompare(String(b.FechaLimite || ''))).map((tarea, index) => {
+      {tareas.length ? <div className="project-schedule-board">
+        <div className="project-schedule-header"><div>Actividades</div><div className="project-schedule-months" style={{ gridTemplateColumns: `repeat(${Math.max(months.length, 1)}, minmax(0, 1fr))` }}>{months.map((month, index) => <span key={`${month}-${index}`}>{month}</span>)}</div></div>
+        <div className="project-schedule-list">{[...tareas].sort((a, b) => String(a.FechaLimite || '').localeCompare(String(b.FechaLimite || ''))).map((tarea, index) => {
         const avance = Math.max(0, Math.min(100, Number(tarea.Progreso) || 0));
         const deadlinePosition = getPosition(tarea.FechaLimite);
         return <article className="project-schedule-row" key={tarea.TareaID}>
-          <div className="project-schedule-task"><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{tarea.Descripcion}</strong><small>{employeeName(tarea.empleado)}</small></div></div>
-          <div className="project-schedule-track"><div className="project-schedule-grid" /><div className={`project-schedule-bar ${avance >= 100 ? 'is-complete' : ''}`} style={{ width: `${Math.max(4, deadlinePosition)}%` }}><span style={{ width: `${avance}%` }} /></div><i style={{ left: `${deadlinePosition}%` }} /></div>
-          <div className="project-schedule-meta"><strong>{avance}%</strong><span>{tarea.FechaLimite ? `Límite ${formatDate(tarea.FechaLimite)}` : 'Sin fecha límite'}</span></div>
+          <div className="project-schedule-task"><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{tarea.Descripcion}</strong><small>{employeeName(tarea.empleado)} · {avance}% · {tarea.FechaLimite ? `Límite ${formatDate(tarea.FechaLimite)}` : 'Sin fecha límite'}</small></div></div>
+          <div className="project-schedule-track"><div className="project-schedule-grid" style={{ backgroundSize: `${100 / Math.max(months.length, 1)}% 100%` }} /><div className={`project-schedule-bar ${avance >= 100 ? 'is-complete' : ''}`} style={{ width: `${Math.max(4, deadlinePosition)}%` }}><span style={{ width: `${avance}%` }} /></div><i style={{ left: `${deadlinePosition}%` }} /></div>
         </article>;
-      })}</div> : <p className="admin-detail-empty">Aún no hay tareas para mostrar en el cronograma.</p>}
+      })}</div></div> : <p className="admin-detail-empty">Aún no hay tareas para mostrar en el cronograma.</p>}
       <div className="project-schedule-legend"><span><i className="legend-progress" />Avance completado</span><span><i className="legend-deadline" />Fecha límite</span></div>
     </section>
   );
