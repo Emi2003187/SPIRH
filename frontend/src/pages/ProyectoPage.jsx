@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchProyectos, createProyecto, updateProyecto, deleteProyecto, fetchAreasTrabajo } from '../api/proyecto';
 import { fetchEmpleadosProyecto, addEmpleadoToProyecto, removeEmpleadoFromProyecto } from '../api/empleadoProyecto';
-import { fetchEmpleadosByAreaTrabajoAndRol, fetchEmpleadoById } from '../api/empleado';
+import { fetchEmpleados, fetchEmpleadoById } from '../api/empleado';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -32,6 +32,7 @@ const ProyectoPage = () => {
   useEffect(() => {
     loadProyectos();
     loadAreasTrabajo();
+    loadFilteredEmpleados();
   }, []);
 
   const loadProyectos = async () => {
@@ -53,13 +54,9 @@ const ProyectoPage = () => {
     setEmpleadosProyecto(empleadosConDetalles);
   };
 
-  const loadFilteredEmpleados = async (areaTrabajoId) => {
-    if (areaTrabajoId) {
-      const data = await fetchEmpleadosByAreaTrabajoAndRol(areaTrabajoId, 'Empleado');
-      setFilteredEmpleados(data);
-    } else {
-      setFilteredEmpleados([]);
-    }
+  const loadFilteredEmpleados = async () => {
+    const data = await fetchEmpleados();
+    setFilteredEmpleados(Array.isArray(data) ? data : []);
   };
 
   const resetForm = () => {
@@ -180,7 +177,7 @@ const ProyectoPage = () => {
   const handleAreaTrabajoChange = (e) => {
     const areaTrabajoId = e.target.value;
     setCurrentProyecto({ ...currentProyecto, AreaTrabajoID: areaTrabajoId });
-    loadFilteredEmpleados(areaTrabajoId);
+    loadFilteredEmpleados();
   };
 
   const getAreaTrabajoName = (areaTrabajoID) => {
