@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { fetchProyectos, fetchAreasTrabajo } from '../api/proyecto';
 import { fetchEmpleadosProyecto } from '../api/empleadoProyecto';
 import { fetchEmpleadoById } from '../api/empleado';
-import { createTarea, fetchTareas } from '../api/tarea';
+import { createTarea, deleteTarea, fetchTareas, updateTarea } from '../api/tarea';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -41,6 +41,10 @@ const ProyectoDetailPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [isEditingTask, setIsEditingTask] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState(null);
+  const [isDeleteTaskModalOpen, setIsDeleteTaskModalOpen] = useState(false);
+  const [taskToDelete, setTaskToDelete] = useState(null);
   const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
   const [taskError, setTaskError] = useState('');
 
@@ -84,11 +88,34 @@ const ProyectoDetailPage = () => {
 
   const closeTaskModal = () => {
     setIsTaskModalOpen(false);
+    setIsEditingTask(false);
+    setEditingTaskId(null);
     setNewTask({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
     setTaskError('');
   };
 
-  const handleCreateTask = async () => {
+  const openCreateTaskModal = () => {
+    setIsEditingTask(false);
+    setEditingTaskId(null);
+    setNewTask({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
+    setTaskError('');
+    setIsTaskModalOpen(true);
+  };
+
+  const openEditTaskModal = (tarea) => {
+    setIsEditingTask(true);
+    setEditingTaskId(tarea.TareaID);
+    setNewTask({
+      Descripcion: tarea.Descripcion || '',
+      EmpleadoID: tarea.EmpleadoID,
+      Progreso: Number(tarea.Progreso) || 0,
+      FechaLimite: tarea.FechaLimite || '',
+    });
+    setTaskError('');
+    setIsTaskModalOpen(true);
+  };
+
+  const handleSaveTask = async () => {
     if (!newTask.Descripcion.trim() || !newTask.EmpleadoID || !newTask.FechaLimite) {
       setTaskError('Captura la descripción, fecha límite y empleado.');
       return;
@@ -96,20 +123,48 @@ const ProyectoDetailPage = () => {
 
     try {
       const progreso = Number(newTask.Progreso) || 0;
-      await createTarea({
+      const taskPayload = {
         Descripcion: newTask.Descripcion.trim(),
         Estado: progreso >= 100 ? 'Terminado' : progreso > 0 ? 'En Proceso' : 'Por Hacer',
         Progreso: progreso,
         FechaLimite: newTask.FechaLimite,
         EmpleadoID: newTask.EmpleadoID,
         ProyectoID: id,
-      });
+      };
+      if (isEditingTask) {
+        await updateTarea(editingTaskId, taskPayload);
+      } else {
+        await createTarea(taskPayload);
+      }
       closeTaskModal();
       await loadData();
-      toast.success('Tarea creada correctamente.');
+      toast.success(isEditingTask ? 'Tarea actualizada correctamente.' : 'Tarea creada correctamente.');
     } catch (error) {
       console.error('Error creando la tarea:', error);
       setTaskError('No se pudo crear la tarea. Intenta nuevamente.');
+    }
+  };
+
+  const openDeleteTaskModal = (tarea) => {
+    setTaskToDelete(tarea);
+    setIsDeleteTaskModalOpen(true);
+  };
+
+  const closeDeleteTaskModal = () => {
+    setTaskToDelete(null);
+    setIsDeleteTaskModalOpen(false);
+  };
+
+  const handleDeleteTask = async () => {
+    if (!taskToDelete) return;
+    try {
+      await deleteTarea(taskToDelete.TareaID);
+      closeDeleteTaskModal();
+      await loadData();
+      toast.success('Tarea eliminada correctamente.');
+    } catch (error) {
+      console.error('Error eliminando la tarea:', error);
+      toast.error('No se pudo eliminar la tarea.');
     }
   };
 
@@ -143,7 +198,7 @@ const ProyectoDetailPage = () => {
       <section className="admin-detail-section">
         <div className="admin-detail-section-heading project-task-heading">
           <div><p className="admin-detail-kicker">Trabajo</p><h2>Tareas del proyecto</h2></div>
-          <div className="project-task-actions"><div className="project-task-summary"><strong>{tareas.length}</strong><span>tareas · {tareasTerminadas} terminadas</span></div><button type="button" className="project-add-task-btn" onClick={() => setIsTaskModalOpen(true)}>+ Nueva tarea</button></div>
+          <div className="project-task-actions"><div className="project-task-summary"><strong>{tareas.length}</strong><span>tareas · {tareasTerminadas} terminadas</span></div><button type="button" className="project-add-task-btn" onClick={openCreateTaskModal}>+ Nueva tarea</button></div>
         </div>
         {tareas.length ? (
           <div className="project-detail-task-list">
@@ -165,6 +220,10 @@ const ProyectoDetailPage = () => {
                       <span className="project-task-deadline">Límite: {formatDate(tarea.FechaLimite)}</span>
                       <div className="project-detail-task-progress"><div className="task-progress-bar"><span style={{ width: `${avance}%` }} /></div><strong>{avance}%</strong></div>
                     </div>
+                    <div className="project-detail-task-actions">
+                      <button type="button" className="project-task-edit-btn" onClick={() => openEditTaskModal(tarea)}>Editar</button>
+                      <button type="button" className="project-task-delete-btn" onClick={() => openDeleteTaskModal(tarea)}>Eliminar</button>
+                    </div>
                   </div>
                 </article>
               );
@@ -174,7 +233,7 @@ const ProyectoDetailPage = () => {
       </section>
 
       <Modal isOpen={isTaskModalOpen} onClose={closeTaskModal}>
-        <h2>Nueva tarea</h2>
+        <h2>{isEditingTask ? 'Editar tarea' : 'Nueva tarea'}</h2>
         <label htmlFor="project-task-description">Descripción</label>
         <input
           id="project-task-description"
@@ -218,7 +277,16 @@ const ProyectoDetailPage = () => {
         {taskError && <div className="error-message">{taskError}</div>}
         <div className="modal-buttons">
           <button type="button" className="cancel-btn" onClick={closeTaskModal}>Cancelar</button>
-          <button type="button" className="register-btn" onClick={handleCreateTask}>Crear tarea</button>
+          <button type="button" className="register-btn" onClick={handleSaveTask}>{isEditingTask ? 'Guardar cambios' : 'Crear tarea'}</button>
+        </div>
+      </Modal>
+
+      <Modal isOpen={isDeleteTaskModalOpen} onClose={closeDeleteTaskModal}>
+        <h2>Eliminar tarea</h2>
+        <p>¿Deseas eliminar la tarea <strong>{taskToDelete?.Descripcion}</strong>?</p>
+        <div className="modal-buttons">
+          <button type="button" className="cancel-btn" onClick={closeDeleteTaskModal}>Cancelar</button>
+          <button type="button" className="project-task-delete-confirm" onClick={handleDeleteTask}>Eliminar</button>
         </div>
       </Modal>
     </main>

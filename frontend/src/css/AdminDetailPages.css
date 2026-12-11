@@ -215,6 +215,12 @@
 .project-detail-task-progress .task-progress-bar { height: 9px; overflow: hidden; border-radius: 999px; background: #e5edef; }
 .project-detail-task-progress .task-progress-bar span { display: block; height: 100%; border-radius: inherit; background: #168aad; transition: width .25s ease; }
 .project-detail-task-progress > strong { display: block; margin-top: 5px; color: #168aad; font-size: 13px; text-align: right; }
+.project-detail-task-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.project-task-edit-btn, .project-task-delete-btn, .project-task-delete-confirm { border: 0; border-radius: 7px; padding: 7px 11px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.project-task-edit-btn { color: #126b88; background: #e1f2f7; }
+.project-task-edit-btn:hover { background: #c9e8f0; }
+.project-task-delete-btn, .project-task-delete-confirm { color: #fff; background: #dc3545; }
+.project-task-delete-btn:hover, .project-task-delete-confirm:hover { background: #b92535; }
 
 @media (max-width: 720px) {
   .admin-detail-header { flex-direction: column; gap: 16px; }
@@ -225,5 +231,6 @@
   .project-detail-task-footer { align-items: flex-start; flex-direction: column; gap: 14px; }
   .project-task-deadline { white-space: normal; }
   .project-detail-task-progress { width: 100%; }
+  .project-detail-task-actions { justify-content: flex-start; }
 }
 .project-detail-task-progress .task-progress-bar { flex: 1; }
