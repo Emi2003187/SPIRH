@@ -113,7 +113,8 @@
     border-radius: 8px;
     overflow: hidden;
     position: relative;
-    height: 20px;
+    height: 12px;
+    border: 1px solid #d6e1e5;
   }
 
   .proyecto-table td.progress-cell {
@@ -189,16 +190,41 @@
   }
   
   .progress {
-    position: relative; 
+    position: relative;
     height: 100%;
-    text-align: center; 
-    color: white;
-    font-weight: bold;
-    white-space: nowrap;
+    min-width: 0;
     overflow: hidden;
     transition: width 0.2s;
-    background-color:  #007bff; 
+    background: linear-gradient(90deg, #087ea4, #16a3c7);
   }
+
+  .progress-number { display: block; margin-top: 5px; color: #126b88; font-size: 13px; font-weight: 800; text-align: center; }
+
+  .project-modal-content { padding: 4px 2px; }
+  .project-modal-heading { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid #e2ecef; }
+  .project-modal-kicker { display: block; margin-bottom: 6px; color: #168aad; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .project-modal-heading h2 { margin: 0; color: #20343d; text-align: left; font-size: 26px; }
+  .project-modal-heading p { margin: 6px 0 0; color: #71858b; font-size: 13px; }
+  .project-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .project-form label, .project-assignment-panel label { display: block; color: #52636b; font-size: 12px; font-weight: 800; }
+  .project-field-full { grid-column: 1 / -1; }
+  .project-form textarea { width: calc(100% - 20px); min-height: 74px; padding: 10px; margin: 10px 0; border: 3px solid #d9e5e8; border-radius: 8px; box-sizing: border-box; resize: vertical; font: inherit; font-size: 14px; }
+  .project-form input, .project-form textarea, .project-form select, .project-assignment-panel select { border-color: #d9e5e8; }
+  .project-form input:focus, .project-form textarea:focus, .project-form select:focus, .project-assignment-panel select:focus { border-color: #168aad; box-shadow: 0 0 0 3px rgba(22, 138, 173, .12); }
+  .project-assignment-panel { margin-top: 12px; padding: 16px; border: 1px solid #dbe8eb; border-radius: 12px; background: #f7fbfc; }
+  .project-assignment-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .project-assignment-heading h3 { margin: 0; color: #263942; font-size: 17px; }
+  .project-assignment-count { padding: 5px 9px; border-radius: 999px; color: #126b88; background: #dff2f7; font-size: 11px; font-weight: 800; }
+  .assigned-employee-list { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .assigned-employee-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px; border: 1px solid #e0ebee; border-radius: 9px; background: #fff; }
+  .assigned-employee-item > div { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .assigned-employee-avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; background: #168aad; font-weight: 800; }
+  .assigned-employee-item strong, .assigned-employee-item small { display: block; }
+  .assigned-employee-item strong { color: #334b55; font-size: 13px; }
+  .assigned-employee-item small { margin-top: 2px; color: #8a9ba0; font-size: 11px; }
+  .assigned-employee-remove { border: 0; color: #b92535; background: transparent; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .assigned-employee-remove:hover { text-decoration: underline; }
+  .project-assignment-empty { margin: 12px 0 0; color: #7a8b90; font-size: 12px; }
   
   .progress:hover .tooltip {
     display: block;
@@ -270,4 +296,10 @@
   .filter-container input[type="text"]:focus {
     border-color: #000000;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  @media (max-width: 620px) {
+    .project-form-grid { grid-template-columns: 1fr; }
+    .project-field-full { grid-column: auto; }
+    .project-assignment-heading { align-items: flex-start; flex-direction: column; }
   }

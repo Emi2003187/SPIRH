@@ -291,10 +291,9 @@ const ProyectoPage = () => {
               <td className='center'>{getAreaTrabajoName(proyecto.AreaTrabajoID)}</td>
               <td className="progress-cell">
                 <div className="progress-bar">
-                  <div className="progress" style={{ width: `${proyecto.Progreso}%` }} data-percent={`${proyecto.Progreso}%`}>
-                    {proyecto.Progreso}%
-                  </div>
+                  <div className="progress" style={{ width: `${Math.max(0, Math.min(100, Number(proyecto.Progreso) || 0))}%` }} />
                 </div>
+                <span className="progress-number">{proyecto.Progreso || 0}%</span>
               </td>
               <td className="actions-cell">
                 <div className="actions-buttons">
@@ -318,9 +317,15 @@ const ProyectoPage = () => {
       </table>
 
       <Modal isOpen={isModalOpen} onClose={handleCloseModal}>
-        <h2>{isEditing ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h2>
-        <form>
-          <label>
+        <div className="project-modal-content">
+          <div className="project-modal-heading">
+            <span className="project-modal-kicker">Administración de proyectos</span>
+            <h2>{isEditing ? 'Editar proyecto' : 'Nuevo proyecto'}</h2>
+            <p>Define el periodo, el área y el equipo responsable.</p>
+          </div>
+          <form className="project-form">
+          <div className="project-form-grid">
+          <label className="project-field project-field-full">
             Nombre:
             <input
               type="text"
@@ -329,16 +334,16 @@ const ProyectoPage = () => {
             />
             {errors.Nombre && <span className="error">{errors.Nombre}</span>}
           </label>
-          <label>
+          <label className="project-field project-field-full">
             Descripción:
-            <input
+            <textarea
               type="text"
               value={currentProyecto.Descripcion}
               onChange={(e) => setCurrentProyecto({ ...currentProyecto, Descripcion: e.target.value })}
             />
             {errors.Descripcion && <span className="error">{errors.Descripcion}</span>}
           </label>
-          <label>
+          <label className="project-field">
             Fecha Inicio:
             <input
               type="date"
@@ -348,7 +353,7 @@ const ProyectoPage = () => {
             />
             {errors.FechaInicio && <span className="error">{errors.FechaInicio}</span>}
           </label>
-          <label>
+          <label className="project-field">
             Fecha límite:
             <input
               type="date"
@@ -358,7 +363,7 @@ const ProyectoPage = () => {
             />
             {errors.FechaFin && <span className="error">{errors.FechaFin}</span>}
           </label>
-          <label>
+          <label className="project-field project-field-full">
             Área de Trabajo:
             <select
               value={currentProyecto.AreaTrabajoID}
@@ -373,42 +378,42 @@ const ProyectoPage = () => {
             </select>
             {errors.AreaTrabajoID && <span className="error">{errors.AreaTrabajoID}</span>}
           </label>
+          </div>
 
-          {modalMode === 'edit' && (
-            <>
-              <label>
-                Asignar Empleado:
+          <section className="project-assignment-panel">
+            <div className="project-assignment-heading">
+              <div><span className="project-modal-kicker">Equipo del proyecto</span><h3>Empleados asignados</h3></div>
+              <span className="project-assignment-count">{empleadosProyecto.length} asignados</span>
+            </div>
+            <label className="project-field">
+                Agregar empleado:
                 <select
                   value={empleadoId}
                   onChange={(e) => setEmpleadoId(e.target.value)}
                 >
                   <option value="">Selecciona un empleado</option>
-                  {filteredEmpleados.filter(emp => !empleadosProyecto.some(ep => ep.Empleado === emp.EmpleadoID)).map(emp => (
+                  {filteredEmpleados.filter(emp => !empleadosProyecto.some(ep => String(ep.Empleado) === String(emp.EmpleadoID))).map(emp => (
                     <option key={emp.EmpleadoID} value={emp.EmpleadoID}>
                       {emp.NombrePila} {emp.ApellidoPat}
                     </option>
                   ))}
                 </select>
-              </label>
-              <label>
-                Empleados Asignados:
-                <ul>
+            </label>
+            {empleadosProyecto.length ? <ul className="assigned-employee-list">
                   {empleadosProyecto.map(emp => (
-                    <li key={emp.EmpleadoProyectoID}>
-                      {getEmpleadoNameById(emp.Empleado)}
+                    <li className="assigned-employee-item" key={emp.EmpleadoProyectoID}>
+                      <div><span className="assigned-employee-avatar">{getEmpleadoNameById(emp.Empleado).charAt(0)}</span><div><strong>{getEmpleadoNameById(emp.Empleado)}</strong><small>Asignado el {emp.FechaAsignacion}</small></div></div>
                       <button
                         type="button"
+                        className="assigned-employee-remove"
                         onClick={() => removeEmpleado(currentId, emp.Empleado)}
                       >
-                        Eliminar
+                        Quitar
                       </button>
-                      <p><strong>Fecha de Asignación:</strong> {emp.FechaAsignacion}</p>
                     </li>
                   ))}
-                </ul>
-              </label>
-            </>
-          )}
+                </ul> : <p className="project-assignment-empty">Aún no hay empleados asignados. Puedes agregar uno antes de guardar.</p>}
+          </section>
 
           <div className="modal-buttons">
             <button type="button" className="cancel-btn" onClick={handleCloseModal}>Cancelar</button>
@@ -416,7 +421,8 @@ const ProyectoPage = () => {
               {isEditing ? 'Actualizar' : 'Crear'}
             </button>
           </div>
-        </form>
+          </form>
+        </div>
       </Modal>
 
       <Modal isOpen={isDeleteModalOpen} onClose={handleCloseDeleteModal}>
