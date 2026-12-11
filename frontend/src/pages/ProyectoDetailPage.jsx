@@ -103,11 +103,6 @@ const ProyectoDetailPage = () => {
       </section>
 
       <section className="admin-detail-section">
-        <div className="admin-detail-section-heading"><div><p className="admin-detail-kicker">Equipo</p><h2>Personas asignadas</h2></div></div>
-        {personas.length ? <div className="admin-detail-people-list">{personas.map((item) => <div className="admin-detail-person" key={`${item.Proyecto}-${item.Empleado}`}><img src={photoUrl(item.empleado?.Foto)} alt={`Foto de ${item.empleado?.NombrePila || 'personal'}`} /><div><strong>{[item.empleado?.NombrePila, item.empleado?.ApellidoPat].filter(Boolean).join(' ')}</strong><span>Asignado desde {formatDate(item.FechaAsignacion)}</span></div></div>)}</div> : <p className="admin-detail-empty">Aún no hay personas asignadas.</p>}
-      </section>
-
-      <section className="admin-detail-section">
         <div className="admin-detail-section-heading project-task-heading">
           <div><p className="admin-detail-kicker">Trabajo</p><h2>Tareas del proyecto</h2></div>
           <div className="project-task-summary"><strong>{tareas.length}</strong><span>tareas · {tareasTerminadas} terminadas</span></div>
