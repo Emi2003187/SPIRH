@@ -3,7 +3,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { fetchProyectos, fetchAreasTrabajo } from '../api/proyecto';
 import { fetchEmpleadosProyecto } from '../api/empleadoProyecto';
 import { fetchEmpleadoById } from '../api/empleado';
-import { fetchTareas } from '../api/tarea';
+import { createTarea, fetchTareas } from '../api/tarea';
+import Modal from '../components/Modal';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import usuario from '../assets/usuario.png';
 import { SERVER_URL } from '../../../env';
 import '../css/AdminDetailPages.css';
@@ -37,6 +40,9 @@ const ProyectoDetailPage = () => {
   const [tareas, setTareas] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0 });
+  const [taskError, setTaskError] = useState('');
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -76,6 +82,36 @@ const ProyectoDetailPage = () => {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  const closeTaskModal = () => {
+    setIsTaskModalOpen(false);
+    setNewTask({ Descripcion: '', EmpleadoID: '', Progreso: 0 });
+    setTaskError('');
+  };
+
+  const handleCreateTask = async () => {
+    if (!newTask.Descripcion.trim() || !newTask.EmpleadoID) {
+      setTaskError('Captura la descripción y selecciona un empleado.');
+      return;
+    }
+
+    try {
+      const progreso = Number(newTask.Progreso) || 0;
+      await createTarea({
+        Descripcion: newTask.Descripcion.trim(),
+        Estado: progreso >= 100 ? 'Terminado' : progreso > 0 ? 'En Proceso' : 'Por Hacer',
+        Progreso: progreso,
+        EmpleadoID: newTask.EmpleadoID,
+        ProyectoID: id,
+      });
+      closeTaskModal();
+      await loadData();
+      toast.success('Tarea creada correctamente.');
+    } catch (error) {
+      console.error('Error creando la tarea:', error);
+      setTaskError('No se pudo crear la tarea. Intenta nuevamente.');
+    }
+  };
+
   if (isLoading) return <main className="admin-detail-page"><p className="admin-detail-feedback">Cargando detalle...</p></main>;
   if (hasError || !proyecto) return <main className="admin-detail-page"><button className="admin-detail-back" onClick={() => navigate('/proyecto')}>← Volver a proyectos</button><p className="admin-detail-feedback">No se encontró el proyecto.</p></main>;
 
@@ -84,6 +120,7 @@ const ProyectoDetailPage = () => {
 
   return (
     <main className="admin-detail-page project-detail-page">
+      <ToastContainer />
       <button className="admin-detail-back" onClick={() => navigate('/proyecto')}>← Volver a proyectos</button>
       <header className="admin-detail-header project-detail-hero">
         <div><p className="admin-detail-kicker">Proyecto</p><h1>{proyecto.Nombre}</h1><p className="admin-detail-lead">{proyecto.Descripcion}</p></div>
@@ -105,7 +142,7 @@ const ProyectoDetailPage = () => {
       <section className="admin-detail-section">
         <div className="admin-detail-section-heading project-task-heading">
           <div><p className="admin-detail-kicker">Trabajo</p><h2>Tareas del proyecto</h2></div>
-          <div className="project-task-summary"><strong>{tareas.length}</strong><span>tareas · {tareasTerminadas} terminadas</span></div>
+          <div className="project-task-actions"><div className="project-task-summary"><strong>{tareas.length}</strong><span>tareas · {tareasTerminadas} terminadas</span></div><button type="button" className="project-add-task-btn" onClick={() => setIsTaskModalOpen(true)}>+ Nueva tarea</button></div>
         </div>
         {tareas.length ? (
           <div className="project-detail-task-list">
@@ -133,6 +170,46 @@ const ProyectoDetailPage = () => {
           </div>
         ) : <p className="admin-detail-empty">Aún no hay tareas registradas.</p>}
       </section>
+
+      <Modal isOpen={isTaskModalOpen} onClose={closeTaskModal}>
+        <h2>Nueva tarea</h2>
+        <label htmlFor="project-task-description">Descripción</label>
+        <input
+          id="project-task-description"
+          type="text"
+          placeholder="Ej. Validar documentos del expediente"
+          value={newTask.Descripcion}
+          onChange={(event) => setNewTask({ ...newTask, Descripcion: event.target.value })}
+        />
+        <label htmlFor="project-task-assignee">Empleado asignado</label>
+        <select
+          id="project-task-assignee"
+          value={newTask.EmpleadoID}
+          onChange={(event) => setNewTask({ ...newTask, EmpleadoID: event.target.value })}
+        >
+          <option value="">Selecciona un integrante</option>
+          {personas.map((asignacion) => (
+            <option key={asignacion.Empleado} value={asignacion.Empleado}>
+              {employeeName(asignacion.empleado)}
+            </option>
+          ))}
+        </select>
+        {!personas.length && <p className="project-task-form-note">Primero asigna integrantes al proyecto para poder crear tareas.</p>}
+        <label htmlFor="project-task-progress">Avance inicial: {newTask.Progreso}%</label>
+        <input
+          id="project-task-progress"
+          type="range"
+          min="0"
+          max="100"
+          value={newTask.Progreso}
+          onChange={(event) => setNewTask({ ...newTask, Progreso: Number(event.target.value) })}
+        />
+        {taskError && <div className="error-message">{taskError}</div>}
+        <div className="modal-buttons">
+          <button type="button" className="cancel-btn" onClick={closeTaskModal}>Cancelar</button>
+          <button type="button" className="register-btn" onClick={handleCreateTask}>Crear tarea</button>
+        </div>
+      </Modal>
     </main>
   );
 };

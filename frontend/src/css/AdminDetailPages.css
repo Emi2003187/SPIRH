@@ -180,6 +180,10 @@
 .project-task-summary { display: flex; align-items: baseline; gap: 8px; color: #7a8b90; }
 .project-task-summary strong { color: #168aad; font-size: 24px; }
 .project-task-summary span { font-size: 13px; }
+.project-task-actions { display: flex; align-items: center; gap: 18px; }
+.project-add-task-btn { padding: 10px 15px; border: 0; border-radius: 9px; color: #fff; background: #168aad; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.project-add-task-btn:hover { background: #0b6f8d; }
+.project-task-form-note { margin: 6px 0 0; color: #71858b; font-size: 12px; }
 
 .project-detail-task-list { display: grid; gap: 12px; }
 .project-detail-task {
@@ -216,6 +220,7 @@
   .admin-detail-summary, .project-detail-summary, .admin-detail-score-row, .admin-detail-people-list { grid-template-columns: 1fr; }
   .project-detail-progress-number { justify-items: start; }
   .project-detail-task { align-items: flex-start; gap: 10px; }
+  .project-task-actions { align-items: flex-start; flex-direction: column; gap: 10px; }
   .project-detail-task-footer { align-items: flex-start; flex-direction: column; gap: 14px; }
   .project-detail-task-progress { width: 100%; }
 }
