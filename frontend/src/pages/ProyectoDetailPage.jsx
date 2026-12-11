@@ -34,37 +34,46 @@ const ProjectStatus = ({ progreso }) => {
 const ProjectSchedule = ({ proyecto, tareas }) => {
   const start = new Date(`${proyecto.FechaInicio}T00:00:00`);
   const end = new Date(`${proyecto.FechaFin}T00:00:00`);
-  const total = Math.max(1, end.getTime() - start.getTime());
-  const months = [];
-  const cursor = new Date(start);
-  cursor.setDate(1);
-  while (cursor <= end && months.length < 18) {
-    months.push(new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(cursor));
-    cursor.setMonth(cursor.getMonth() + 1);
-  }
-  const getPosition = (date) => {
-    if (!date) return 100;
-    const value = new Date(`${date}T00:00:00`).getTime();
-    return Math.max(0, Math.min(100, ((value - start.getTime()) / total) * 100));
+  const totalDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
+  const slotSize = 7;
+  const slotCount = Math.ceil(totalDays / slotSize);
+  const slots = Array.from({ length: slotCount }, (_, index) => {
+    const date = new Date(start);
+    date.setDate(date.getDate() + index * slotSize);
+    return date;
+  });
+  const getDayIndex = (date) => {
+    if (!date) return totalDays - 1;
+    return Math.max(0, Math.min(totalDays - 1, Math.round((new Date(`${date}T00:00:00`).getTime() - start.getTime()) / 86400000)));
   };
 
   return (
     <section className="project-schedule-panel">
       <div className="project-schedule-intro">
-        <div><p className="admin-detail-kicker">Planificación</p><h2>Cronograma del proyecto</h2><p>Vista general de las tareas según su fecha límite y avance actual.</p></div>
+        <div><p className="admin-detail-kicker">Planificación · solo lectura</p><h2>Cronograma de actividades</h2><p>Vista generada automáticamente con las tareas y fechas del proyecto.</p></div>
         <span className="project-schedule-period">{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</span>
       </div>
-      {tareas.length ? <div className="project-schedule-board">
-        <div className="project-schedule-header"><div>Actividades</div><div className="project-schedule-months" style={{ gridTemplateColumns: `repeat(${Math.max(months.length, 1)}, minmax(0, 1fr))` }}>{months.map((month, index) => <span key={`${month}-${index}`}>{month}</span>)}</div></div>
-        <div className="project-schedule-list">{[...tareas].sort((a, b) => String(a.FechaLimite || '').localeCompare(String(b.FechaLimite || ''))).map((tarea, index) => {
+      {tareas.length ? <div className="project-excel-schedule">
+        <div className="project-excel-header">
+          <span>Actividad</span><span>Asignado a</span><span>Progreso</span><span>Inicio</span><span>Fin</span><span>Días</span>
+          <div className="project-excel-timeline-header">{slots.map((date, index) => <span key={index}>{date.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })}</span>)}</div>
+        </div>
+        <div className="project-excel-rows">{[...tareas].sort((a, b) => String(a.FechaLimite || '').localeCompare(String(b.FechaLimite || ''))).map((tarea, index) => {
         const avance = Math.max(0, Math.min(100, Number(tarea.Progreso) || 0));
-        const deadlinePosition = getPosition(tarea.FechaLimite);
+        const endIndex = getDayIndex(tarea.FechaLimite);
+        const duration = endIndex + 1;
+        const completedDays = Math.round(duration * (avance / 100));
         return <article className="project-schedule-row" key={tarea.TareaID}>
-          <div className="project-schedule-task"><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{tarea.Descripcion}</strong><small>{employeeName(tarea.empleado)} · {avance}% · {tarea.FechaLimite ? `Límite ${formatDate(tarea.FechaLimite)}` : 'Sin fecha límite'}</small></div></div>
-          <div className="project-schedule-track"><div className="project-schedule-grid" style={{ backgroundSize: `${100 / Math.max(months.length, 1)}% 100%` }} /><div className={`project-schedule-bar ${avance >= 100 ? 'is-complete' : ''}`} style={{ width: `${Math.max(4, deadlinePosition)}%` }}><span style={{ width: `${avance}%` }} /></div><i style={{ left: `${deadlinePosition}%` }} /></div>
+          <span className="project-excel-activity"><b>{String(index + 1).padStart(2, '0')}</b><strong>{tarea.Descripcion}</strong></span>
+          <span className="project-excel-assignee">{employeeName(tarea.empleado)}</span>
+          <span className="project-excel-progress">{avance}%</span>
+          <span>{formatDate(proyecto.FechaInicio)}</span>
+          <span>{formatDate(tarea.FechaLimite)}</span>
+          <span>{duration} días</span>
+          <div className="project-excel-timeline" style={{ gridTemplateColumns: `repeat(${slotCount}, minmax(24px, 1fr))` }}>{slots.map((_, slotIndex) => { const dayStart = slotIndex * slotSize; const active = dayStart <= endIndex; const done = dayStart < completedDays; return <span className={`${active ? 'is-active' : ''} ${done ? 'is-done' : ''}`} key={slotIndex} />; })}</div>
         </article>;
       })}</div></div> : <p className="admin-detail-empty">Aún no hay tareas para mostrar en el cronograma.</p>}
-      <div className="project-schedule-legend"><span><i className="legend-progress" />Avance completado</span><span><i className="legend-deadline" />Fecha límite</span></div>
+      <div className="project-schedule-legend"><span><i className="legend-progress" />Avance realizado</span><span><i className="legend-plan" />Periodo de la tarea</span><span><i className="legend-empty" />Sin actividad</span></div>
     </section>
   );
 };
