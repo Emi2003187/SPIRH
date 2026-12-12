@@ -228,9 +228,11 @@ const ProyectoDetailPage = () => {
     try {
       const logoData = scheduleLogo || await imageToDataUrl(spiLogo);
       const exportNode = scheduleRef.current.cloneNode(true);
+      exportNode.classList.add('project-schedule-pdf-content');
       exportNode.querySelectorAll('img').forEach((image) => { image.src = logoData; });
       exportNode.style.background = '#ffffff';
       exportNode.style.padding = '18px';
+      exportNode.style.width = '1120px';
       const blob = await html2pdf().set({ margin: 6, filename: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(exportNode).outputPdf('blob');
       setExportPreview({ type: 'pdf', blob, url: URL.createObjectURL(blob), fileName: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, logoData, tareas });
     } catch (error) { console.error(error); toast.error('No se pudo exportar el PDF.'); }
