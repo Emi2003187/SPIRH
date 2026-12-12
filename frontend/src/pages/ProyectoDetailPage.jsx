@@ -141,7 +141,7 @@ const ScheduleExportPreview = ({ preview, proyecto, onClose, onDownload }) => {
   );
 };
 
-const ProjectSchedule = ({ proyecto, tareas, scheduleRef, logoData, onExportExcel, onExportPdf }) => {
+const ProjectSchedule = ({ proyecto, tareas, scheduleRef, logoData }) => {
   const start = new Date(`${proyecto.FechaInicio}T00:00:00`);
   const end = new Date(`${proyecto.FechaFin}T00:00:00`);
   const totalDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
@@ -161,7 +161,6 @@ const ProjectSchedule = ({ proyecto, tareas, scheduleRef, logoData, onExportExce
     <section className="project-schedule-panel">
       <div className="project-schedule-intro">
         <div><h2>Cronograma de actividades</h2><p>Vista generada automáticamente con las tareas y fechas del proyecto.</p></div>
-        <div className="project-schedule-export-actions"><button type="button" onClick={onExportExcel}>Exportar Excel</button><button type="button" onClick={onExportPdf}>Exportar PDF</button></div>
       </div>
       <div ref={scheduleRef} className="project-schedule-export-content"><div className="project-schedule-export-brand"><img src={logoData || spiLogo} alt="SPI RH" /><div><strong>{proyecto.Nombre}</strong><span>{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</span></div></div>
       {tareas.length ? <div className="project-excel-schedule">
@@ -465,7 +464,7 @@ const ProyectoDetailPage = () => {
         ) : <p className="admin-detail-empty">Aún no hay tareas registradas.</p>}
       </section>
 
-      </> : <ProjectSchedule proyecto={proyecto} tareas={tareas} scheduleRef={scheduleRef} logoData={scheduleLogo} onExportExcel={handleExportExcel} onExportPdf={handleExportPdf} />}
+      </> : <ProjectSchedule proyecto={proyecto} tareas={tareas} scheduleRef={scheduleRef} logoData={scheduleLogo} />}
 
       <Modal isOpen={isTaskModalOpen} onClose={closeTaskModal}>
         <h2>{isEditingTask ? 'Editar tarea' : 'Nueva tarea'}</h2>
