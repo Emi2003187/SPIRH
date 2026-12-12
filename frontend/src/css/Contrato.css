@@ -313,16 +313,34 @@
 .contrato-detail-actions .cancel-btn, .contrato-preview-actions .cancel-btn { background: #6c757d; }
 .contrato-detail-actions .register-btn, .contrato-preview-actions .register-btn { background: #087ff5; }
 .contrato-detail-error { color: #b42318; font-weight: 700; }
-.contrato-pdf-preview-modal { width: min(1200px, 94vw) !important; max-width: 94vw !important; padding: 34px !important; }
-.contrato-preview-heading { padding-bottom: 16px; border-bottom: 1px solid #dce7ea; }
-.contrato-preview-heading h2 { margin: 8px 0 0; text-align: left; color: #203d48; }
-.contrato-pdf-iframe { display: block; width: 100%; height: min(78vh, 860px); margin-top: 20px; border: 1px solid #d7e3e6; border-radius: 10px; background: #30343b; }
-.contrato-preview-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+.contrato-pdf-preview-modal { width: min(920px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; max-height: 88vh; padding: 0 !important; overflow: hidden; }
+.contrato-pdf-preview-modal .modal-close-btn { z-index: 3; top: 12px; right: 16px; color: #fff; font-size: 25px; }
+.contrato-preview-heading { padding: 18px 52px 18px 24px; border: 0; background: #087ff5; }
+.contrato-preview-heading span { color: rgba(255, 255, 255, .82); font-size: 11px; }
+.contrato-preview-heading h2 { margin: 4px 0 0; text-align: left; color: #fff; font-size: 22px; }
+.contrato-pdf-iframe { display: block; width: 100%; height: min(68vh, 650px); margin: 0; border: 0; border-radius: 0; background: #30343b; }
+.contrato-preview-actions { display: flex; justify-content: flex-end; gap: 12px; margin: 0; padding: 14px 22px; border-top: 1px solid #dce7ea; background: #fff; }
+
+.contrato-pdf-render { box-sizing: border-box; width: 190mm; min-height: 270mm; padding: 16mm; color: #243942; background: #fff; font-family: Arial, sans-serif; font-size: 12pt; line-height: 1.45; }
+.contrato-pdf-header { display: flex; align-items: center; gap: 18px; padding-bottom: 14px; border-bottom: 2px solid #168aad; }
+.contrato-pdf-header img { display: block; width: 92px; height: auto; max-height: 54px; object-fit: contain; }
+.contrato-pdf-header h1 { margin: 0 0 4px; color: #174a5a; font-size: 18pt; }
+.contrato-pdf-header p { margin: 0; color: #6d858d; font-size: 10pt; }
+.contrato-pdf-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 26px 0 18px; }
+.contrato-pdf-title h2 { margin: 0; color: #168aad; font-size: 20pt; }
+.contrato-pdf-title span { color: #6d858d; font-size: 10pt; }
+.contrato-pdf-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 24px; }
+.contrato-pdf-grid > div { padding: 10px 12px; border: 1px solid #d6e2e5; border-radius: 6px; }
+.contrato-pdf-grid span { display: block; margin-bottom: 3px; color: #6d858d; font-size: 8pt; font-weight: 700; text-transform: uppercase; }
+.contrato-pdf-grid strong { font-size: 11pt; }
+.contrato-pdf-copy { margin-top: 28px; text-align: justify; }
+.contrato-pdf-signatures { display: flex; justify-content: space-between; gap: 50px; margin-top: 60px; text-align: center; }
+.contrato-pdf-signatures > div { flex: 1; }
 
 @media (max-width: 700px) {
   .contrato-detail-heading { align-items: flex-start; flex-direction: column-reverse; }
   .contrato-detail-grid { grid-template-columns: 1fr; }
   .contrato-detail-actions, .contrato-preview-actions { flex-direction: column; }
   .contrato-detail-actions button, .contrato-preview-actions button, .contrato-preview-actions a { text-align: center; }
-  .contrato-pdf-preview-modal { padding: 20px; }
+  .contrato-pdf-preview-modal { padding: 0 !important; }
 }
