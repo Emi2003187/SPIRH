@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { fetchDocumentos, createDocumento, updateDocumento, deleteDocumento } from '../api/documento';
 import { fetchEmpleados } from '../api/empleado';
 import Modal from '../components/Modal';
@@ -24,8 +25,7 @@ const Documento = () => {
   const [deleteDocumentoDescripcion, setDeleteDocumentoDescripcion] = useState('');
   const [filtro, setFiltro] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const [selectedDocumento, setSelectedDocumento] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadDocumentos();
@@ -160,15 +160,7 @@ const Documento = () => {
     setIsDeleteModalOpen(false);
   };
 
-  const handleDetails = (documento) => {
-    setSelectedDocumento(documento);
-    setIsDetailsModalOpen(true);
-  };
-
-  const handleCloseDetailsModal = () => {
-    setIsDetailsModalOpen(false);
-    setSelectedDocumento(null);
-  };
+  const handleDetails = (documento) => navigate(`/documento/${documento.DocumentoID}`);
 
   const handleFilterChange = (e) => {
     setFiltro(e.target.value);
@@ -279,7 +271,7 @@ const Documento = () => {
                 <td className="center">{documento.Descripcion}</td>
                 <td className="center">{documento.Tipo}</td>
                 <td className="center">
-                  <a href={documento.Archivo} target="_blank" rel="noopener noreferrer">Ver Archivo</a>
+                  <button type="button" className="documento-preview-link" onClick={(e) => { e.stopPropagation(); handleDetails(documento); }}>Ver archivo</button>
                 </td>
                 <td className="center">{documento.Abreviatura}</td>
                 <td className="center">
@@ -382,22 +374,6 @@ const Documento = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={isDetailsModalOpen} onClose={handleCloseDetailsModal}>
-        <h2>Detalles del Documento</h2>
-        {selectedDocumento && (
-          <div>
-            <p><strong>ID:</strong> {selectedDocumento.DocumentoID}</p>
-            <p><strong>Descripción:</strong> {selectedDocumento.Descripcion}</p>
-            <p><strong>Tipo:</strong> {selectedDocumento.Tipo}</p>
-            <p><strong>Archivo:</strong> <a href={selectedDocumento.Archivo} target="_blank" rel="noopener noreferrer">Ver Archivo</a></p>
-            <p><strong>Abreviatura:</strong> {selectedDocumento.Abreviatura}</p>
-            <p><strong>Empleado:</strong> {(empleados.find(emp => emp.EmpleadoID === selectedDocumento.Empleado) || {}).NombrePila} {(empleados.find(emp => emp.EmpleadoID === selectedDocumento.Empleado) || {}).ApellidoPat}</p>
-          </div>
-        )}
-        <div className="modal-buttons">
-          <button className="cancel-btn" onClick={handleCloseDetailsModal}>Cerrar</button>
-        </div>
-      </Modal>
     </div>
   );
 };

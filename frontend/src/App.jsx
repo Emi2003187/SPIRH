@@ -17,6 +17,7 @@ import ProyectoDetailPage from "./pages/ProyectoDetailPage";
 import Contrato from "./pages/Contrato";
 import ContratoDetallePage from "./pages/ContratoDetallePage";
 import Documento from "./pages/Documento";
+import DocumentoDetallePage from "./pages/DocumentoDetallePage";
 import Prenomina from "./pages/PreNominaPage";
 import Login from "./pages/LoginPage";
 import Hpagos from "./pages/HistorialPagos";
@@ -82,6 +83,7 @@ const AppContent = () => {
           <Route path="/contrato" element={<Contrato />} />
           <Route path="/contrato/:id" element={<ContratoDetallePage />} />
           <Route path="/documento" element={<Documento />} />
+          <Route path="/documento/:id" element={<DocumentoDetallePage />} />
           <Route path="/prenomina" element={<Prenomina />} />
           <Route path="/prenomina/hpagos" element={<Hpagos />} />
           <Route path="/prenomina/genpagos" element={<GenerarPagos />} />
