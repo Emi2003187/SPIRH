@@ -46,6 +46,9 @@ const ProjectSchedule = ({ proyecto, tareas }) => {
     if (!date) return totalDays - 1;
     return Math.max(0, Math.min(totalDays - 1, Math.round((new Date(`${date}T00:00:00`).getTime() - start.getTime()) / 86400000)));
   };
+  const completedTasks = tareas.filter((tarea) => Number(tarea.Progreso) >= 100).length;
+  const activeTasks = tareas.filter((tarea) => Number(tarea.Progreso) > 0 && Number(tarea.Progreso) < 100).length;
+  const pendingTasks = tareas.length - completedTasks - activeTasks;
 
   return (
     <section className="project-schedule-panel">
@@ -53,6 +56,7 @@ const ProjectSchedule = ({ proyecto, tareas }) => {
         <div><p className="admin-detail-kicker">Planificación · solo lectura</p><h2>Cronograma de actividades</h2><p>Vista generada automáticamente con las tareas y fechas del proyecto.</p></div>
         <span className="project-schedule-period">{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</span>
       </div>
+      <div className="project-schedule-stats"><div><strong>{tareas.length}</strong><span>Total de actividades</span></div><div><strong className="stat-complete">{completedTasks}</strong><span>Terminadas</span></div><div><strong className="stat-active">{activeTasks}</strong><span>En proceso</span></div><div><strong className="stat-pending">{pendingTasks}</strong><span>Por iniciar</span></div></div>
       {tareas.length ? <div className="project-excel-schedule">
         <div className="project-excel-header">
           <span>Actividad</span><span>Asignado a</span><span>Progreso</span><span>Inicio</span><span>Fin</span><span>Días</span>
@@ -63,7 +67,8 @@ const ProjectSchedule = ({ proyecto, tareas }) => {
         const endIndex = getDayIndex(tarea.FechaLimite);
         const duration = endIndex + 1;
         const completedDays = Math.round(duration * (avance / 100));
-        return <article className="project-schedule-row" key={tarea.TareaID}>
+        const statusClass = avance >= 100 ? 'status-complete' : avance > 0 ? 'status-active' : 'status-pending';
+        return <article className={`project-schedule-row ${statusClass}`} key={tarea.TareaID}>
           <span className="project-excel-activity"><b>{String(index + 1).padStart(2, '0')}</b><strong>{tarea.Descripcion}</strong></span>
           <span className="project-excel-assignee">{employeeName(tarea.empleado)}</span>
           <span className="project-excel-progress">{avance}%</span>

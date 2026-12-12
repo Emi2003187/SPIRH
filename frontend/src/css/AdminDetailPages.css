@@ -80,6 +80,14 @@
 .project-schedule-intro h2 { margin: 0; color: #263942; font-size: 24px; }
 .project-schedule-intro p:last-child { margin: 7px 0 0; color: #71858b; font-size: 13px; }
 .project-schedule-period { padding: 8px 11px; border-radius: 999px; color: #126b88; background: #e7f6f9; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.project-schedule-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.project-schedule-stats > div { padding: 12px 14px; border: 1px solid #e1eaec; border-radius: 10px; background: #f9fbfb; }
+.project-schedule-stats strong, .project-schedule-stats span { display: block; }
+.project-schedule-stats strong { color: #168aad; font-size: 22px; line-height: 1; }
+.project-schedule-stats span { margin-top: 5px; color: #71858b; font-size: 11px; font-weight: 700; }
+.project-schedule-stats .stat-complete { color: #28a56a; }
+.project-schedule-stats .stat-active { color: #d18a00; }
+.project-schedule-stats .stat-pending { color: #9a6a75; }
 .project-schedule-board { margin-top: 22px; overflow-x: auto; }
 .project-schedule-header, .project-schedule-row { display: grid; grid-template-columns: minmax(220px, 28%) minmax(620px, 1fr); gap: 0; align-items: center; min-width: 860px; }
 .project-schedule-header { border: 1px solid #cfdadd; background: #f7fafb; color: #334b55; font-size: 14px; font-weight: 800; text-transform: uppercase; }
@@ -266,6 +274,7 @@
   .admin-detail-summary, .project-detail-summary, .admin-detail-score-row, .admin-detail-people-list { grid-template-columns: 1fr; }
   .project-detail-progress-number { justify-items: start; }
   .project-schedule-intro { flex-direction: column; }
+  .project-schedule-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-schedule-board { margin-right: -12px; }
   .project-detail-task { align-items: flex-start; gap: 10px; }
   .project-task-actions { align-items: flex-start; flex-direction: column; gap: 10px; }
@@ -294,6 +303,12 @@
 .project-excel-timeline span { border-right: 1px solid #e1eaec; background: #fff; }
 .project-excel-timeline span.is-active { background: #d6eef3; }
 .project-excel-timeline span.is-done { background: #168aad; }
+.project-excel-rows .status-complete .project-excel-timeline span.is-active { background: #d9f3e7; }
+.project-excel-rows .status-complete .project-excel-timeline span.is-done { background: #28a56a; }
+.project-excel-rows .status-active .project-excel-timeline span.is-active { background: #fff0c7; }
+.project-excel-rows .status-active .project-excel-timeline span.is-done { background: #e3a51b; }
+.project-excel-rows .status-pending .project-excel-timeline span.is-active { background: #f2e5e8; }
+.project-excel-rows .status-pending .project-excel-timeline span.is-done { background: #9a6a75; }
 .project-excel-timeline span.is-done:first-child { border-left: 4px solid #0c6f8b; }
 .project-schedule-legend .legend-plan { background: #d6eef3; }
 .project-schedule-legend .legend-empty { background: #fff; border: 1px solid #cfdadd; }
