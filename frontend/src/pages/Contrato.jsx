@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { fetchContratos, createContrato, updateContrato, deleteContrato } from '../api/contrato';
 import { fetchEmpleados, fetchEmpleadoById } from '../api/empleado';
 import { fetchPuestoById } from '../api/puesto';
@@ -7,23 +7,21 @@ import { fetchAreaById, fetchAreaTrabajoByEmpleado } from '../api/area-trabajo';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import html2pdf from 'html2pdf.js';
 import '../css/Contrato.css';
 import lapiz from '../assets/lapiz-crud.png';
 import basura from '../assets/basura.png';
 import detail from '../assets/detail.png';
 import usuarioDefault from '../assets/usuario.png';
 import contratoIcon from '../assets/contratos.png';
-import logo from '../assets/RH-logo-text.png';
 
 const Contrato = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [contrataciones, setContrataciones] = useState([]);
   const [empleadosSinContrato, setEmpleadosSinContrato] = useState([]);
   const [highlightedId, setHighlightedId] = useState(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [currentId, setCurrentId] = useState(null);
   const [deleteContratoName, setDeleteContratoName] = useState('');
@@ -34,7 +32,6 @@ const Contrato = () => {
     AreaTrabajo: '',
     Empleado: ''
   });
-  const [detailContrato, setDetailContrato] = useState(null);
   const [errors, setErrors] = useState({});
   const [filtro, setFiltro] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -215,8 +212,7 @@ const Contrato = () => {
   };
 
   const openDetailModal = (contrato) => {
-    setDetailContrato(contrato);
-    setIsDetailModalOpen(true);
+    navigate(`/contrato/${contrato.ContratacionID}`);
   };
 
   const closeModals = () => {
@@ -230,7 +226,6 @@ const Contrato = () => {
     setErrors({});
     setIsCreateModalOpen(false);
     setIsEditModalOpen(false);
-    setIsDetailModalOpen(false);
     setIsDeleteModalOpen(false);
   };
 
@@ -307,60 +302,9 @@ const Contrato = () => {
     }
   });
 
-  const generatePDF = (contrato) => {
-    const element = document.createElement('div');
-    element.innerHTML = `
-      <div class="pdf-content">
-        <div class="header">
-          <img src="${logo}" alt="Logo">
-          <div class="header-text">
-            <h1><center>Sistema de Gestión de Recursos Humanos</center></h1>
-            <p><center>Carretera Libre Tijuana-Tecate Km. 10, Fracc. El Refugio, C.P. 22253</center></p>
-            <br>
-            <br>
-            <p class="fecha">Tijuana, Baja California, a ${formatFecha(contrato.FechaContratacion)}</p>
-          </div>
-        </div>
-        <h2>Contrato</h2>
-        <p class="generado-por"><strong>Generado por:</strong></p>
-        <p class="generado-por-value">${usuarioLoggeado}</p>
-        <p class="admin-text">Administrador</p>
-        <p><strong>Nombre:</strong> ${contrato.Empleado.NombrePila} ${contrato.Empleado.ApellidoPat} ${contrato.Empleado.ApellidoMat}</p>
-        <p><strong>Tipo de contrato:</strong> ${contrato.TipoContrato}</p>
-        <p class="duracion"><strong>Duración:</strong> ${contrato.DuracionAnios} años</p>
-        <br>
-        <p>Por medio del presente, se hace saber que el individuo(a) <strong>${contrato.Empleado.NombrePila} ${contrato.Empleado.ApellidoPat}</strong> 
-           ha sido registrado y dado de alta satisfactoriamente para ser contratado como nuevo empleado de "Nombre de la Empresa" en el área 
-           de <strong>${contrato.AreaTrabajo.Nombre}</strong>, percibiendo un salario inicial de $<strong>${contrato.SalarioInicial}</strong> semanales 
-           durante un periodo de <strong>${contrato.DuracionAnios}</strong> años. Gracias por unirte a este gran equipo. ¡Bienvenido(a)!</p>
-           <br>
-           <p>Autorizan: </p>
-           <br>
-           <br>
-           <br>
-        <div class="autorizan">
-          <div>
-            <p>_________________________</p>
-            <p><center>Administración de RH</center></p>
-          </div>
-          <div>
-            <p>_________________________</p>
-            <p><center>${contrato.Empleado.NombrePila} ${contrato.Empleado.ApellidoPat}</center></p>
-          </div>
-        </div>
-      </div>
-    `;
-  
-    html2pdf()
-      .from(element)
-      .set({
-        margin: 1,
-        filename: 'contrato.pdf',
-        html2canvas: { scale: 2 },
-        jsPDF: { orientation: 'portrait' }
-      })
-      .save();
-};
+  const openPdfPreview = (contrato) => {
+    navigate(`/contrato/${contrato.ContratacionID}?pdf=1`);
+  };
   
   return (
     <div className="contrato-container">
@@ -424,7 +368,7 @@ const Contrato = () => {
                 <button className="delete-btn" onClick={(e) => { e.stopPropagation(); openDeleteModal(contrato); }}>
                   <img src={basura} alt="Eliminar" />
                 </button>
-                <button className="pdf-btn" onClick={(e) => { e.stopPropagation(); generatePDF(contrato); }}>
+                <button className="pdf-btn" onClick={(e) => { e.stopPropagation(); openPdfPreview(contrato); }}>
                   <img src={contratoIcon} alt="Contrato" /> Generar PDF
                 </button>
               </td>
@@ -600,24 +544,6 @@ const Contrato = () => {
         </div>
       </Modal>
   
-      {/* Modal para Detalles de Contrato */}
-      <Modal isOpen={isDetailModalOpen} onClose={closeModals}>
-        <h2>Detalles del Contrato</h2>
-        {detailContrato && (
-          <div>
-            <p><strong>ID:</strong> {detailContrato.ContratacionID}</p>
-            <p><strong>Fecha de Contratación:</strong> {detailContrato.FechaContratacion}</p>
-            <p><strong>Salario Inicial:</strong> {detailContrato.SalarioInicial}</p>
-            <p><strong>Tipo de Contrato:</strong> {detailContrato.TipoContrato}</p>
-            <p><strong>Duración del Contrato (años):</strong> {detailContrato.DuracionAnios}</p>
-            <p><strong>Empleado:</strong> {detailContrato.Empleado?.NombrePila} {detailContrato.Empleado?.ApellidoPat}</p>
-            <p><strong>Área de Trabajo:</strong> {detailContrato.AreaTrabajo?.Nombre}</p>
-          </div>
-        )}
-        <div className="modal-buttons">
-          <button type="button" onClick={closeModals} className="cancel-btn">Cerrar</button>
-        </div>
-      </Modal>
     </div>
   );
 };

@@ -15,6 +15,7 @@ import Informes from "./pages/InformesPage";
 import Proyectos from "./pages/ProyectoPage";
 import ProyectoDetailPage from "./pages/ProyectoDetailPage";
 import Contrato from "./pages/Contrato";
+import ContratoDetallePage from "./pages/ContratoDetallePage";
 import Documento from "./pages/Documento";
 import Prenomina from "./pages/PreNominaPage";
 import Login from "./pages/LoginPage";
@@ -79,6 +80,7 @@ const AppContent = () => {
           <Route path="/proyecto" element={<Proyectos />} />
           <Route path="/proyecto/:id" element={<ProyectoDetailPage />} />
           <Route path="/contrato" element={<Contrato />} />
+          <Route path="/contrato/:id" element={<ContratoDetallePage />} />
           <Route path="/documento" element={<Documento />} />
           <Route path="/prenomina" element={<Prenomina />} />
           <Route path="/prenomina/hpagos" element={<Hpagos />} />

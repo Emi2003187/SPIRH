@@ -289,3 +289,40 @@
   margin-bottom: 30px;
   font-style: italic;
 }
+
+.contrato-detail-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 38px clamp(20px, 4vw, 48px) 70px;
+  color: #263942;
+}
+
+.contrato-back-link { color: #087fa5; font-weight: 800; text-decoration: none; }
+.contrato-detail-card { margin-top: 22px; padding: clamp(26px, 4vw, 48px); border: 1px solid #d8e5e8; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(31, 61, 70, .08); }
+.contrato-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 28px; border-bottom: 1px solid #dce7ea; }
+.contrato-detail-kicker, .contrato-preview-heading span { color: #168aad; font-size: 12px; font-weight: 900; letter-spacing: .12em; }
+.contrato-detail-heading h1 { margin: 9px 0 8px; color: #172c35; font-size: clamp(28px, 4vw, 44px); }
+.contrato-detail-heading p { margin: 0; color: #6a818a; }
+.contrato-detail-photo { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 5px solid #e8f1f3; }
+.contrato-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.contrato-detail-grid > div { padding: 18px; border: 1px solid #dce7ea; border-radius: 12px; background: #f8fbfc; }
+.contrato-detail-grid span, .contrato-pdf-grid span { display: block; margin-bottom: 7px; color: #6d858d; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.contrato-detail-grid strong { color: #203d48; font-size: 17px; }
+.contrato-detail-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 30px; }
+.contrato-detail-actions button, .contrato-preview-actions button, .contrato-preview-actions a { border: 0; border-radius: 9px; padding: 12px 20px; color: #fff; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.contrato-detail-actions .cancel-btn, .contrato-preview-actions .cancel-btn { background: #6c757d; }
+.contrato-detail-actions .register-btn, .contrato-preview-actions .register-btn { background: #087ff5; }
+.contrato-detail-error { color: #b42318; font-weight: 700; }
+.contrato-pdf-preview-modal { width: min(1040px, 92vw); max-width: 92vw; padding: 28px; }
+.contrato-preview-heading { padding-bottom: 16px; border-bottom: 1px solid #dce7ea; }
+.contrato-preview-heading h2 { margin: 8px 0 0; text-align: left; color: #203d48; }
+.contrato-pdf-iframe { display: block; width: 100%; height: min(72vh, 760px); margin-top: 20px; border: 1px solid #d7e3e6; border-radius: 10px; background: #30343b; }
+.contrato-preview-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+
+@media (max-width: 700px) {
+  .contrato-detail-heading { align-items: flex-start; flex-direction: column-reverse; }
+  .contrato-detail-grid { grid-template-columns: 1fr; }
+  .contrato-detail-actions, .contrato-preview-actions { flex-direction: column; }
+  .contrato-detail-actions button, .contrato-preview-actions button, .contrato-preview-actions a { text-align: center; }
+  .contrato-pdf-preview-modal { padding: 20px; }
+}
