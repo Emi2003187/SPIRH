@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchProyectos, fetchAreasTrabajo } from '../api/proyecto';
 import { addEmpleadoToProyecto, fetchEmpleadosProyecto } from '../api/empleadoProyecto';
@@ -10,6 +10,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import usuario from '../assets/usuario.png';
 import { SERVER_URL } from '../../../env';
 import '../css/AdminDetailPages.css';
+import html2pdf from 'html2pdf.js';
+import spiLogo from '../assets/spi-rh.png';
 
 const formatDate = (value) => (value ? new Date(`${value}T00:00:00`).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Sin fecha');
 const photoUrl = (foto) => {
@@ -31,7 +33,32 @@ const ProjectStatus = ({ progreso }) => {
   return 'Por iniciar';
 };
 
-const ProjectSchedule = ({ proyecto, tareas }) => {
+const imageToDataUrl = async (source) => {
+  const response = await fetch(source);
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+};
+
+const exportScheduleAsExcel = async (proyecto, tareas) => {
+  const logoData = await imageToDataUrl(spiLogo);
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]));
+  const rows = tareas.map((tarea) => `<tr><td>${escapeHtml(tarea.Descripcion)}</td><td>${escapeHtml(employeeName(tarea.empleado))}</td><td>${Number(tarea.Progreso) || 0}%</td><td>${escapeHtml(formatDate(proyecto.FechaInicio))}</td><td>${escapeHtml(formatDate(tarea.FechaLimite))}</td><td>${escapeHtml(tarea.Estado)}</td></tr>`).join('');
+  const workbook = `<html><head><meta charset="UTF-8"><style>body{font-family:Arial;color:#263942}table{border-collapse:collapse;width:100%}th{background:#168aad;color:#fff;padding:10px;text-align:left}td{border:1px solid #dbe5e8;padding:9px}h1{color:#168aad}img{height:38px}</style></head><body><img src="${logoData}" alt="SPI RH"><h1>${escapeHtml(proyecto.Nombre)}</h1><p>${escapeHtml(proyecto.Descripcion)}</p><p><strong>Periodo:</strong> ${escapeHtml(formatDate(proyecto.FechaInicio))} — ${escapeHtml(formatDate(proyecto.FechaFin))}</p><table><thead><tr><th>Actividad</th><th>Asignado a</th><th>Progreso</th><th>Inicio</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+  const blob = new Blob([workbook], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.xls`;
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
+const ProjectSchedule = ({ proyecto, tareas, scheduleRef, onExportExcel, onExportPdf }) => {
   const start = new Date(`${proyecto.FechaInicio}T00:00:00`);
   const end = new Date(`${proyecto.FechaFin}T00:00:00`);
   const totalDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
@@ -46,17 +73,14 @@ const ProjectSchedule = ({ proyecto, tareas }) => {
     if (!date) return totalDays - 1;
     return Math.max(0, Math.min(totalDays - 1, Math.round((new Date(`${date}T00:00:00`).getTime() - start.getTime()) / 86400000)));
   };
-  const completedTasks = tareas.filter((tarea) => Number(tarea.Progreso) >= 100).length;
-  const activeTasks = tareas.filter((tarea) => Number(tarea.Progreso) > 0 && Number(tarea.Progreso) < 100).length;
-  const pendingTasks = tareas.length - completedTasks - activeTasks;
 
   return (
     <section className="project-schedule-panel">
       <div className="project-schedule-intro">
-        <div><p className="admin-detail-kicker">Planificación · solo lectura</p><h2>Cronograma de actividades</h2><p>Vista generada automáticamente con las tareas y fechas del proyecto.</p></div>
-        <span className="project-schedule-period">{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</span>
+        <div><h2>Cronograma de actividades</h2><p>Vista generada automáticamente con las tareas y fechas del proyecto.</p></div>
+        <div className="project-schedule-export-actions"><button type="button" onClick={onExportExcel}>Exportar Excel</button><button type="button" onClick={onExportPdf}>Exportar PDF</button></div>
       </div>
-      <div className="project-schedule-stats"><div><strong>{tareas.length}</strong><span>Total de actividades</span></div><div><strong className="stat-complete">{completedTasks}</strong><span>Terminadas</span></div><div><strong className="stat-active">{activeTasks}</strong><span>En proceso</span></div><div><strong className="stat-pending">{pendingTasks}</strong><span>Por iniciar</span></div></div>
+      <div ref={scheduleRef} className="project-schedule-export-content"><div className="project-schedule-export-brand"><img src={spiLogo} alt="SPI RH" /><div><strong>{proyecto.Nombre}</strong><span>{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</span></div></div>
       {tareas.length ? <div className="project-excel-schedule">
         <div className="project-excel-header">
           <span>Actividad</span><span>Asignado a</span><span>Progreso</span><span>Inicio</span><span>Fin</span><span>Días</span>
@@ -78,7 +102,7 @@ const ProjectSchedule = ({ proyecto, tareas }) => {
           <div className="project-excel-timeline" style={{ gridTemplateColumns: `repeat(${slotCount}, minmax(24px, 1fr))` }}>{slots.map((_, slotIndex) => { const dayStart = slotIndex * slotSize; const active = dayStart <= endIndex; const done = dayStart < completedDays; return <span className={`${active ? 'is-active' : ''} ${done ? 'is-done' : ''}`} key={slotIndex} />; })}</div>
         </article>;
       })}</div></div> : <p className="admin-detail-empty">Aún no hay tareas para mostrar en el cronograma.</p>}
-      <div className="project-schedule-legend"><span><i className="legend-progress" />Avance realizado</span><span><i className="legend-plan" />Periodo de la tarea</span><span><i className="legend-empty" />Sin actividad</span></div>
+      <div className="project-schedule-legend"><span><i className="legend-progress" />Avance realizado</span><span><i className="legend-plan" />Periodo de la tarea</span><span><i className="legend-empty" />Sin actividad</span></div></div>
     </section>
   );
 };
@@ -104,6 +128,19 @@ const ProyectoDetailPage = () => {
   const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
   const [taskError, setTaskError] = useState('');
   const [activeTab, setActiveTab] = useState('resumen');
+  const scheduleRef = useRef(null);
+
+  const handleExportExcel = async () => {
+    try { await exportScheduleAsExcel(proyecto, tareas); toast.success('Cronograma exportado a Excel.'); } catch (error) { console.error(error); toast.error('No se pudo exportar el Excel.'); }
+  };
+
+  const handleExportPdf = async () => {
+    if (!scheduleRef.current) return;
+    try {
+      await html2pdf().set({ margin: 8, filename: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(scheduleRef.current).save();
+      toast.success('Cronograma exportado a PDF.');
+    } catch (error) { console.error(error); toast.error('No se pudo exportar el PDF.'); }
+  };
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -331,7 +368,7 @@ const ProyectoDetailPage = () => {
         ) : <p className="admin-detail-empty">Aún no hay tareas registradas.</p>}
       </section>
 
-      </> : <ProjectSchedule proyecto={proyecto} tareas={tareas} />}
+      </> : <ProjectSchedule proyecto={proyecto} tareas={tareas} scheduleRef={scheduleRef} onExportExcel={handleExportExcel} onExportPdf={handleExportPdf} />}
 
       <Modal isOpen={isTaskModalOpen} onClose={closeTaskModal}>
         <h2>{isEditingTask ? 'Editar tarea' : 'Nueva tarea'}</h2>
