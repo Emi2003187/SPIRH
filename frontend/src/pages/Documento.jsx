@@ -257,6 +257,7 @@ const Documento = () => {
         </div>
       </div>
 
+      <div className="documento-table-wrap">
       <table className="documento-table">
         <thead>
           <tr>
@@ -304,6 +305,7 @@ const Documento = () => {
           })}
         </tbody>
       </table>
+      </div>
 
       <Modal isOpen={isModalOpen} onClose={handleCloseModal}>
         <h2>{isEditing ? 'Editar Documento' : 'Agregar Documento'}</h2>

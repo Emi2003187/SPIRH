@@ -160,3 +160,61 @@
     border-radius: 50%;
     object-fit: cover;
 }
+
+/* Ajustes de la vista administrativa de documentos. */
+.documento-container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px clamp(20px, 4vw, 48px) 60px;
+    color: #263942;
+}
+
+.documento-container h1 {
+    margin: 0 0 28px;
+    color: #17242b;
+    font-size: clamp(30px, 4vw, 42px);
+}
+
+.documento-container .nuevo-btn {
+    min-width: 170px;
+    padding: 13px 22px;
+    margin: 0;
+    border: 0;
+    border-radius: 10px;
+    background: #087ff5;
+    font-weight: 800;
+    box-shadow: 0 5px 12px rgba(8, 127, 245, .18);
+}
+
+.documento-container .nuevo-btn:hover { background: #086bd0; }
+.documento-table-wrap { overflow-x: auto; border: 1px solid #d7e3e6; border-radius: 12px; background: #fff; box-shadow: 0 5px 16px rgba(31, 61, 70, .06); }
+.documento-table { min-width: 1080px; table-layout: fixed; overflow: hidden; border: 0; }
+.documento-table th { height: 48px; padding: 10px 12px; background: #435665; font-size: 13px; letter-spacing: .02em; }
+.documento-table td { height: 64px; padding: 10px 12px; border-color: #dbe5e8; color: #334b55; font-size: 13px; }
+.documento-table th:nth-child(1), .documento-table td:nth-child(1) { width: 42px; }
+.documento-table th:nth-child(2), .documento-table td:nth-child(2) { width: 28%; }
+.documento-table th:nth-child(3), .documento-table td:nth-child(3) { width: 15%; }
+.documento-table th:nth-child(4), .documento-table td:nth-child(4) { width: 11%; }
+.documento-table th:nth-child(5), .documento-table td:nth-child(5) { width: 10%; }
+.documento-table th:nth-child(6), .documento-table td:nth-child(6) { width: 22%; }
+.documento-table th:nth-child(7), .documento-table td:nth-child(7) { width: 122px; }
+.documento-table td:nth-child(2), .documento-table td:nth-child(6) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.documento-table td:nth-child(4) a { color: #126b88; font-weight: 700; }
+.documento-table tr:hover { background: #f3fafc; }
+.documento-table td.actions-cell { display: table-cell; padding: 8px 10px; white-space: nowrap; text-align: center; vertical-align: middle; }
+.documento-table .actions-cell .edit-btn,
+.documento-table .actions-cell .delete-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin: 0 3px; border: 0; border-radius: 8px; cursor: pointer; }
+.documento-table .actions-cell .edit-btn { background: #20b3df; }
+.documento-table .actions-cell .delete-btn { background: #f01824; }
+.documento-table .actions-cell .edit-btn:hover { background: #0c99c4; }
+.documento-table .actions-cell .delete-btn:hover { background: #c91420; }
+.documento-table .actions-cell img { width: 25px; height: 25px; object-fit: contain; }
+.empleado-info { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-width: 0; margin: 0; }
+.empleado-info > img { flex: 0 0 auto; }
+.empleado-info { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 760px) {
+    .documento-container { padding: 22px 14px 40px; }
+    .filter-container { align-items: flex-start; flex-direction: column; }
+    .filter-container .right, .documento-container .nuevo-btn { width: 100%; }
+}
