@@ -74,25 +74,30 @@ def generate_for_employee(employee_id):
         defaults={'Titulo': 'Expediente de empleado', 'Mensaje': f'Tu expediente está disponible para consulta, {employee_name}.', 'Tipo': 'empleado', 'Prioridad': 'baja', 'Url': f'/empleados/Detail/{employee_id}'},
     )
 
-    for task in ccp_Tarea.objects.filter(EmpleadoID_id=employee_id, Progreso__lt=100).select_related('ProyectoID', 'CapacitacionID'):
+    for task in ccp_Tarea.objects.filter(EmpleadoID_id=employee_id).select_related('ProyectoID', 'CapacitacionID'):
         url = f'/tarea/{task.TareaID}'
         Notificacion.objects.get_or_create(Empleado_id=employee_id, Clave=f'tarea:{task.TareaID}:asignada', defaults={'Titulo': 'Tarea asignada', 'Mensaje': f'Se te asignó la tarea: {task.Descripcion}.', 'Tipo': 'tarea', 'Prioridad': 'media', 'Url': url})
+        Notificacion.objects.get_or_create(Empleado_id=employee_id, Clave=f'tarea:{task.TareaID}:estado:{task.Estado}', defaults={'Titulo': 'Estado de tarea actualizado', 'Mensaje': f'La tarea {task.Descripcion} está {task.Estado.lower()}.', 'Tipo': 'tarea', 'Prioridad': 'baja', 'Url': url})
         if task.Progreso > 0:
             Notificacion.objects.get_or_create(Empleado_id=employee_id, Clave=f'tarea:{task.TareaID}:progreso:{task.Progreso}', defaults={'Titulo': 'Progreso de tarea actualizado', 'Mensaje': f'La tarea {task.Descripcion} lleva {task.Progreso}% de avance.', 'Tipo': 'tarea', 'Prioridad': 'baja', 'Url': url})
-        create_expiration(employee_id, 'tarea', task.TareaID, task.Descripcion, task.FechaLimite, url, 'Tarea', today)
+        if task.Progreso < 100:
+            create_expiration(employee_id, 'tarea', task.TareaID, task.Descripcion, task.FechaLimite, url, 'Tarea', today)
 
     project_ids = ccp_Proyecto.objects.filter(proyectos_realizados__Empleado_id=employee_id).values_list('ProyectoID', flat=True)
     for project in ccp_Proyecto.objects.filter(ProyectoID__in=project_ids):
         Notificacion.objects.get_or_create(Empleado_id=employee_id, Clave=f'proyecto:{project.ProyectoID}:asignado', defaults={'Titulo': 'Asignación a proyecto', 'Mensaje': f'Formas parte del proyecto {project.Nombre}.', 'Tipo': 'proyecto', 'Prioridad': 'media', 'Url': f'/proyecto/{project.ProyectoID}'})
+        if project.Progreso > 0:
+            Notificacion.objects.get_or_create(Empleado_id=employee_id, Clave=f'proyecto:{project.ProyectoID}:progreso:{project.Progreso}', defaults={'Titulo': 'Progreso de proyecto actualizado', 'Mensaje': f'El proyecto {project.Nombre} lleva {project.Progreso}% de avance.', 'Tipo': 'proyecto', 'Prioridad': 'baja', 'Url': f'/proyecto/{project.ProyectoID}'})
         if project.Progreso >= 100:
             continue
         create_expiration(employee_id, 'proyecto', project.ProyectoID, project.Nombre, project.FechaFin, f'/proyecto/{project.ProyectoID}', 'Proyecto', today)
 
     training_ids = ccp_Capacitacion.objects.filter(capacitaciones_realizadas__Empleado_id=employee_id).values_list('CapacitacionID', flat=True)
-    for training in ccp_Capacitacion.objects.filter(CapacitacionID__in=training_ids, Estado__iexact='Pendiente'):
+    for training in ccp_Capacitacion.objects.filter(CapacitacionID__in=training_ids):
         Notificacion.objects.get_or_create(Empleado_id=employee_id, Clave=f'capacitacion:{training.CapacitacionID}:asignada', defaults={'Titulo': 'Capacitación asignada', 'Mensaje': f'Has sido inscrito en la capacitación {training.Nombre}.', 'Tipo': 'capacitacion', 'Prioridad': 'media', 'Url': f'/capacitacion/{training.CapacitacionID}'})
-        create_expiration(employee_id, 'capacitacion', training.CapacitacionID, training.Nombre, training.FechaInicio, f'/capacitacion/{training.CapacitacionID}', 'Capacitación', today)
-        create_expiration(employee_id, 'capacitacion', f'{training.CapacitacionID}-fin', training.Nombre, training.FechaFin, f'/capacitacion/{training.CapacitacionID}', 'Capacitación', today)
+        if training.Estado.lower() != 'finalizada':
+            create_expiration(employee_id, 'capacitacion', training.CapacitacionID, training.Nombre, training.FechaInicio, f'/capacitacion/{training.CapacitacionID}', 'Capacitación', today)
+            create_expiration(employee_id, 'capacitacion', f'{training.CapacitacionID}-fin', training.Nombre, training.FechaFin, f'/capacitacion/{training.CapacitacionID}', 'Capacitación', today)
 
     for evaluation in ccp_Evaluacion.objects.filter(EmpleadoID_id=employee_id, Estado__iexact='Pendiente'):
         Notificacion.objects.get_or_create(Empleado_id=employee_id, Clave=f'evaluacion:{evaluation.EvaluacionID}:programada', defaults={'Titulo': 'Evaluación programada', 'Mensaje': f'Tienes una evaluación programada: {evaluation.Descripcion}.', 'Tipo': 'evaluacion', 'Prioridad': 'media', 'Url': f'/evaluacion/{evaluation.EvaluacionID}'})
@@ -127,4 +132,5 @@ def generate_for_employee(employee_id):
 
     for contract in ccp_Contratacion.objects.filter(Empleado_id=employee_id):
         end_date = add_years(contract.FechaContratacion, contract.DuracionAnios)
+        Notificacion.objects.get_or_create(Empleado_id=employee_id, Clave=f'contrato:{contract.ContratacionID}:registrado', defaults={'Titulo': 'Contrato registrado', 'Mensaje': 'Tu contrato laboral fue registrado en el sistema.', 'Tipo': 'contrato', 'Prioridad': 'baja', 'Url': '/contrato'})
         create_expiration(employee_id, 'contrato', contract.ContratacionID, 'Tu contrato laboral', end_date, '/contrato', 'Contrato', today)
