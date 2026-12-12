@@ -12,7 +12,7 @@ import { SERVER_URL } from '../../../env';
 import '../css/AdminDetailPages.css';
 import html2pdf from 'html2pdf.js';
 import ExcelJS from 'exceljs';
-import spiLogo from '../assets/spi-rh.png';
+import spiLogo from '../assets/spi-export-logo.png';
 
 const formatDate = (value) => (value ? new Date(`${value}T00:00:00`).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Sin fecha');
 const photoUrl = (foto) => {
@@ -62,6 +62,9 @@ const exportScheduleAsExcel = async (proyecto, tareas) => {
   sheet.getCell('A1').alignment = { vertical: 'middle' };
   sheet.getRow(1).height = 34;
   sheet.mergeCells('A2:B4');
+  ['A2', 'A3', 'A4', 'B2', 'B3', 'B4'].forEach((cellAddress) => {
+    sheet.getCell(cellAddress).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '123F4D' } };
+  });
   const imageId = workbook.addImage({ base64: logoData, extension: logoData.includes('svg') ? 'svg' : 'png' });
   sheet.addImage(imageId, { tl: { col: 0.2, row: 1.2 }, ext: { width: 118, height: 56 } });
   sheet.mergeCells('C2:G2');
@@ -125,7 +128,7 @@ const ScheduleExportPreview = ({ preview, proyecto, onClose, onDownload }) => {
     <Modal isOpen={Boolean(preview)} onClose={onClose} className="export-preview-modal">
       <div className="export-preview-header">
         <div><span>PREVISUALIZACIÓN</span><h2>{isExcel ? 'Cronograma en Excel' : 'Cronograma en PDF'}</h2></div>
-        <img src={preview.logoData} alt="SPI RH" />
+        <div className="export-preview-logo"><img src={preview.logoData} alt="SPI RH" /></div>
       </div>
       {isExcel ? (
         <div className="export-preview-excel">
