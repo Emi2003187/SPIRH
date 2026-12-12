@@ -289,7 +289,9 @@ const Documento = () => {
                     ) : (
                       <img src={usuarioDefault} alt="Foto del empleado" className="empleado-foto" />
                     )}
-                    {empleado ? `${empleado.NombrePila} ${empleado.ApellidoPat}` : ''}
+                    <span className="empleado-nombre">
+                      {empleado ? `${empleado.NombrePila} ${empleado.ApellidoPat}` : ''}
+                    </span>
                   </div>
                 </td>
                 <td className="actions-cell">
