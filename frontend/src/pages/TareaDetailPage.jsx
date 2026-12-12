@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchEmpleadoById } from '../api/empleado';
 import { fetchProyectos } from '../api/proyecto';
+import { fetchCapacitacion } from '../api/capacitacion';
 import { fetchTareas } from '../api/tarea';
 import usuario from '../assets/usuario.png';
 import { SERVER_URL } from '../../../env';
@@ -39,6 +40,7 @@ const TareaDetailPage = () => {
   const navigate = useNavigate();
   const [tarea, setTarea] = useState(null);
   const [proyecto, setProyecto] = useState(null);
+  const [capacitacion, setCapacitacion] = useState(null);
   const [empleado, setEmpleado] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -47,7 +49,7 @@ const TareaDetailPage = () => {
     setIsLoading(true);
     setHasError(false);
     try {
-      const [tareas, proyectos] = await Promise.all([fetchTareas(), fetchProyectos()]);
+      const [tareas, proyectos, capacitaciones] = await Promise.all([fetchTareas(), fetchProyectos(), fetchCapacitacion()]);
       const tareaEncontrada = tareas.find((item) => Number(item.TareaID) === Number(id));
       if (!tareaEncontrada) {
         setHasError(true);
@@ -58,6 +60,7 @@ const TareaDetailPage = () => {
       ]);
       setTarea(tareaEncontrada);
       setProyecto(proyectos.find((item) => Number(item.ProyectoID) === Number(tareaEncontrada.ProyectoID)) || null);
+      setCapacitacion(capacitaciones.find((item) => Number(item.CapacitacionID) === Number(tareaEncontrada.CapacitacionID)) || null);
       setEmpleado(empleadoData);
     } catch (error) {
       console.error('Error cargando el detalle de la tarea:', error);
@@ -100,8 +103,8 @@ const TareaDetailPage = () => {
 
       <section className="task-detail-summary">
         <div className="task-detail-summary-item">
-          <span>Proyecto</span>
-          <strong>{proyecto?.Nombre || 'Proyecto no disponible'}</strong>
+          <span>{capacitacion ? 'Capacitación' : 'Proyecto'}</span>
+          <strong>{capacitacion?.Nombre || proyecto?.Nombre || 'Origen no disponible'}</strong>
         </div>
         <div className="task-detail-summary-item task-detail-assignee">
           <span>Responsable</span>
@@ -128,14 +131,14 @@ const TareaDetailPage = () => {
           <span style={{ width: `${progreso}%` }} />
         </div>
         <div className="task-detail-dates">
-          <span>{formatDate(proyecto?.FechaInicio)}</span>
-          <span>{formatDate(proyecto?.FechaFin)}</span>
+          <span>{formatDate(capacitacion?.FechaInicio || proyecto?.FechaInicio)}</span>
+          <span>{formatDate(capacitacion?.FechaFin || proyecto?.FechaFin)}</span>
         </div>
       </section>
 
       <section className="task-detail-description">
         <p className="task-detail-kicker">Contexto</p>
-        <p>{proyecto?.Descripcion || 'Sin descripción adicional del proyecto.'}</p>
+        <p>{capacitacion?.Descripcion || proyecto?.Descripcion || 'Sin descripción adicional.'}</p>
       </section>
     </main>
   );

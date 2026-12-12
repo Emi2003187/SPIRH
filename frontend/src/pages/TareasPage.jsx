@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { fetchTareas, createTarea, updateTarea, deleteTarea } from '../api/tarea';
 import { fetchEmpleados, fetchEmpleadosByProyecto, fetchEmpleadoById } from '../api/empleado';
 import { fetchProyectos } from '../api/proyecto';
+import { fetchCapacitacion } from '../api/capacitacion';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -28,10 +29,12 @@ const TareaPage = () => {
   const [todosLosEmpleados, setTodosLosEmpleados] = useState([]);
   const [empleadosInfo, setEmpleadosInfo] = useState({}); // Nueva variable para almacenar las fotos y nombres de los empleados
   const [proyectos, setProyectos] = useState([]);
+  const [capacitaciones, setCapacitaciones] = useState([]);
 
   useEffect(() => {
     loadTareas();
     loadProyectos();
+    loadCapacitaciones();
     loadEmpleados();
   }, []);
 
@@ -52,6 +55,11 @@ const TareaPage = () => {
   const loadProyectos = async () => {
     const data = await fetchProyectos();
     setProyectos(data);
+  };
+
+  const loadCapacitaciones = async () => {
+    const data = await fetchCapacitacion();
+    setCapacitaciones(Array.isArray(data) ? data : []);
   };
 
   const loadEmpleados = async () => {
@@ -186,13 +194,18 @@ const TareaPage = () => {
     return proyecto ? proyecto.Nombre : 'No definido';
   };
 
+  const getOrigenNombre = (tarea) => {
+    if (tarea.CapacitacionID) return `Capacitación: ${capacitaciones.find((item) => Number(item.CapacitacionID) === Number(tarea.CapacitacionID))?.Nombre || 'No definida'}`;
+    return getProyectoNombre(tarea.ProyectoID);
+  };
+
   const filteredTareas = tareas.filter((tarea) => {
     return (
       tarea.TareaID.toString().includes(searchTerm) ||
       tarea.Descripcion.toLowerCase().includes(searchTerm.toLowerCase()) ||
       tarea.Estado.toLowerCase().includes(searchTerm.toLowerCase()) ||
       getEmpleadoNombreCompleto(tarea.EmpleadoID).toLowerCase().includes(searchTerm.toLowerCase()) ||
-      getProyectoNombre(tarea.ProyectoID).toLowerCase().includes(searchTerm.toLowerCase())
+      getOrigenNombre(tarea).toLowerCase().includes(searchTerm.toLowerCase())
     );
   }).sort((a, b) => {
     if (filtro === 'id') {
@@ -204,7 +217,7 @@ const TareaPage = () => {
     } else if (filtro === 'empleado') {
       return getEmpleadoNombreCompleto(a.EmpleadoID).localeCompare(getEmpleadoNombreCompleto(b.EmpleadoID));
     } else if (filtro === 'proyecto') {
-      return getProyectoNombre(a.ProyectoID).localeCompare(getProyectoNombre(b.ProyectoID));
+      return getOrigenNombre(a).localeCompare(getOrigenNombre(b));
     } else {
       return 0;
     }
@@ -274,7 +287,7 @@ const TareaPage = () => {
                     <span>{getEmpleadoNombreCompleto(tarea.EmpleadoID)}</span>
                   </div>
                 </td>
-                <td className="center">{getProyectoNombre(tarea.ProyectoID)}</td>
+                <td className="center">{getOrigenNombre(tarea)}</td>
                 <td className="actions-cell">
                   <div className="actions-buttons">
                     <button className="edit-btn" onClick={(e) => { e.stopPropagation(); handleEdit(tarea); }}>

@@ -3,6 +3,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { fetchCapacitacion } from '../api/capacitacion';
 import { fetchEmpleadosCapacitacion } from '../api/empleadoCapacitacion';
 import { fetchEmpleados } from '../api/empleado';
+import { createTarea, deleteTarea, fetchTareas, updateTarea } from '../api/tarea';
+import Modal from '../components/Modal';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import usuario from '../assets/usuario.png';
 import { SERVER_URL } from '../../../env';
 import '../css/AdminDetailPages.css';
@@ -34,6 +38,12 @@ const CapacitacionDetailPage = () => {
   const [capacitacion, setCapacitacion] = useState(null);
   const [empleados, setEmpleados] = useState([]);
   const [asignados, setAsignados] = useState([]);
+  const [tareas, setTareas] = useState([]);
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [isEditingTask, setIsEditingTask] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState(null);
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
@@ -41,10 +51,11 @@ const CapacitacionDetailPage = () => {
     setIsLoading(true);
     setHasError(false);
     try {
-      const [capacitaciones, empleadosData, asignadosData] = await Promise.all([
+      const [capacitaciones, empleadosData, asignadosData, tareasData] = await Promise.all([
         fetchCapacitacion(),
         fetchEmpleados(),
         fetchEmpleadosCapacitacion(id),
+        fetchTareas(),
       ]);
       const found = capacitaciones.find((item) => Number(item.CapacitacionID) === Number(id));
       if (!found) {
@@ -54,6 +65,7 @@ const CapacitacionDetailPage = () => {
       setCapacitacion(found);
       setEmpleados(empleadosData);
       setAsignados(asignadosData);
+      setTareas(tareasData.filter((tarea) => Number(tarea.CapacitacionID) === Number(id)));
     } catch (error) {
       console.error('Error cargando el detalle de la capacitación:', error);
       setHasError(true);
@@ -64,6 +76,50 @@ const CapacitacionDetailPage = () => {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  const openCreateTask = () => {
+    setNewTask({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
+    setIsEditingTask(false);
+    setEditingTaskId(null);
+    setIsTaskModalOpen(true);
+  };
+
+  const openEditTask = (task) => {
+    setNewTask({ Descripcion: task.Descripcion, EmpleadoID: task.EmpleadoID, Progreso: Number(task.Progreso) || 0, FechaLimite: task.FechaLimite || '' });
+    setIsEditingTask(true);
+    setEditingTaskId(task.TareaID);
+    setIsTaskModalOpen(true);
+  };
+
+  const saveTask = async () => {
+    if (!newTask.Descripcion || !newTask.EmpleadoID || !newTask.FechaLimite) {
+      toast.error('Completa la descripción, responsable y fecha límite.');
+      return;
+    }
+    const payload = { ...newTask, EmpleadoID: Number(newTask.EmpleadoID), Progreso: Number(newTask.Progreso), ProyectoID: null, CapacitacionID: Number(id) };
+    try {
+      if (isEditingTask) await updateTarea(editingTaskId, payload);
+      else await createTarea(payload);
+      setIsTaskModalOpen(false);
+      await loadData();
+      toast.success(isEditingTask ? 'Tarea actualizada.' : 'Tarea agregada a la capacitación.');
+    } catch (error) {
+      console.error('Error guardando tarea de capacitación:', error);
+      toast.error('No se pudo guardar la tarea. Verifica que el empleado esté inscrito.');
+    }
+  };
+
+  const removeTask = async () => {
+    if (!taskToDelete) return;
+    try {
+      await deleteTarea(taskToDelete.TareaID);
+      setTaskToDelete(null);
+      await loadData();
+      toast.success('Tarea eliminada.');
+    } catch (error) {
+      toast.error('No se pudo eliminar la tarea.');
+    }
+  };
+
   if (isLoading) return <main className="admin-detail-page"><p className="admin-detail-feedback">Cargando detalle...</p></main>;
   if (hasError || !capacitacion) {
     return <main className="admin-detail-page"><button className="admin-detail-back" onClick={() => navigate('/capacitacion')}>← Volver a capacitaciones</button><p className="admin-detail-feedback">No se encontró la capacitación.</p></main>;
@@ -71,9 +127,12 @@ const CapacitacionDetailPage = () => {
 
   const capacitador = empleados.find((empleado) => Number(empleado.EmpleadoID) === Number(capacitacion.Capacitador));
   const progress = getProgress(capacitacion.FechaInicio, capacitacion.FechaFin);
+  const taskProgress = tareas.length ? Math.round(tareas.reduce((total, task) => total + (Number(task.Progreso) || 0), 0) / tareas.length) : 0;
+  const getAssignedEmployee = (employeeId) => empleados.find((employee) => Number(employee.EmpleadoID) === Number(employeeId));
 
   return (
     <main className="admin-detail-page">
+      <ToastContainer />
       <button className="admin-detail-back" onClick={() => navigate('/capacitacion')}>← Volver a capacitaciones</button>
       <header className="admin-detail-header">
         <div><p className="admin-detail-kicker">Capacitación</p><h1>{capacitacion.Nombre}</h1></div>
@@ -97,6 +156,18 @@ const CapacitacionDetailPage = () => {
       </section>
 
       <section className="admin-detail-section">
+        <div className="admin-detail-section-heading project-task-heading">
+          <div><p className="admin-detail-kicker">Plan de seguimiento</p><h2>Tareas de la capacitación</h2></div>
+          <div className="project-task-actions"><div className="project-task-summary"><strong>{taskProgress}%</strong><span>{tareas.length} tareas</span></div><button type="button" className="project-add-task-btn" onClick={openCreateTask}>+ Nueva tarea</button></div>
+        </div>
+        {tareas.length ? <div className="project-detail-task-list">{tareas.map((task) => {
+          const avance = Math.max(0, Math.min(100, Number(task.Progreso) || 0));
+          const empleadoTask = getAssignedEmployee(task.EmpleadoID);
+          return <article className="project-detail-task" key={task.TareaID}><div className="project-detail-task-index">{String(task.TareaID).padStart(2, '0')}</div><div className="project-detail-task-content"><div className="project-detail-task-main"><div><span className="project-detail-task-label">Actividad</span><h3>{task.Descripcion}</h3></div><strong className="project-task-status">{task.Estado}</strong></div><div className="project-detail-task-footer"><div className="project-task-assignee"><img src={photoUrl(empleadoTask?.Foto)} alt={`Foto de ${getName(empleadoTask)}`} /><div><span>Responsable</span><strong>{getName(empleadoTask)}</strong></div></div><span className="project-task-deadline">Límite: {formatDate(task.FechaLimite)}</span><div className="project-detail-task-progress"><div className="task-progress-bar"><span style={{ width: `${avance}%` }} /></div><strong>{avance}%</strong></div></div><div className="project-detail-task-actions"><button type="button" className="project-task-edit-btn" onClick={() => openEditTask(task)}>Editar</button><button type="button" className="project-task-delete-btn" onClick={() => setTaskToDelete(task)}>Eliminar</button></div></div></article>;
+        })}</div> : <p className="admin-detail-empty">Aún no hay tareas de seguimiento.</p>}
+      </section>
+
+      <section className="admin-detail-section">
         <div className="admin-detail-section-heading"><div><p className="admin-detail-kicker">Participantes</p><h2>Personal inscrito</h2></div><span>{asignados.length} participantes</span></div>
         {asignados.length ? (
           <div className="admin-detail-people-list">
@@ -107,6 +178,23 @@ const CapacitacionDetailPage = () => {
           </div>
         ) : <p className="admin-detail-empty">Aún no hay personal inscrito.</p>}
       </section>
+
+      <Modal isOpen={isTaskModalOpen} onClose={() => setIsTaskModalOpen(false)}>
+        <h2>{isEditingTask ? 'Editar tarea' : 'Nueva tarea de capacitación'}</h2>
+        <label>Descripción</label>
+        <input type="text" placeholder="Ej. Completar evaluación final" value={newTask.Descripcion} onChange={(event) => setNewTask({ ...newTask, Descripcion: event.target.value })} />
+        <label>Empleado inscrito</label>
+        <select value={newTask.EmpleadoID} onChange={(event) => setNewTask({ ...newTask, EmpleadoID: event.target.value })}><option value="">Selecciona un participante</option>{asignados.map((item) => { const empleado = getAssignedEmployee(item.Empleado); return <option key={item.Empleado} value={item.Empleado}>{getName(empleado)}</option>; })}</select>
+        {!asignados.length && <p className="project-task-form-note">Primero inscribe empleados en la capacitación.</p>}
+        <label>Fecha límite</label>
+        <input type="date" min={capacitacion.FechaInicio} max={capacitacion.FechaFin} value={newTask.FechaLimite} onChange={(event) => setNewTask({ ...newTask, FechaLimite: event.target.value })} />
+        <label>Avance: {newTask.Progreso}%</label>
+        <input type="range" min="0" max="100" value={newTask.Progreso} onChange={(event) => setNewTask({ ...newTask, Progreso: Number(event.target.value) })} />
+        <div className="modal-buttons"><button type="button" className="cancel-btn" onClick={() => setIsTaskModalOpen(false)}>Cancelar</button><button type="button" className="register-btn" onClick={saveTask}>Guardar</button></div>
+      </Modal>
+      <Modal isOpen={Boolean(taskToDelete)} onClose={() => setTaskToDelete(null)}>
+        <h2>Eliminar tarea</h2><p>¿Deseas eliminar <strong>{taskToDelete?.Descripcion}</strong>?</p><div className="modal-buttons"><button type="button" className="cancel-btn" onClick={() => setTaskToDelete(null)}>Cancelar</button><button type="button" className="project-task-delete-confirm" onClick={removeTask}>Eliminar</button></div>
+      </Modal>
     </main>
   );
 };

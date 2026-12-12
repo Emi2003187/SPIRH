@@ -1,6 +1,5 @@
 from django.db import models
 from emp.models.emp_Empleado import emp_Empleado
-from ccp.models.ccp_Proyecto import ccp_Proyecto
 
 class ccp_Tarea(models.Model):
     TareaID = models.AutoField(primary_key=True)
@@ -9,7 +8,8 @@ class ccp_Tarea(models.Model):
     Progreso = models.PositiveSmallIntegerField(default=0)
     FechaLimite = models.DateField(null=True, blank=True)
     EmpleadoID = models.ForeignKey(emp_Empleado, on_delete=models.CASCADE)
-    ProyectoID = models.ForeignKey(ccp_Proyecto, on_delete=models.CASCADE, related_name='proyectos')
+    ProyectoID = models.ForeignKey('ccp_Proyecto', on_delete=models.CASCADE, related_name='proyectos', null=True, blank=True)
+    CapacitacionID = models.ForeignKey('ccp_Capacitacion', on_delete=models.CASCADE, related_name='tareas', null=True, blank=True)
 
     def save(self, *args, **kwargs):
         if self.Progreso <= 0:
