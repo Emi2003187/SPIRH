@@ -11,6 +11,7 @@ import usuario from '../assets/usuario.png';
 import { SERVER_URL } from '../../../env';
 import '../css/AdminDetailPages.css';
 import html2pdf from 'html2pdf.js';
+import ExcelJS from 'exceljs';
 import spiLogo from '../assets/spi-rh.png';
 
 const formatDate = (value) => (value ? new Date(`${value}T00:00:00`).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Sin fecha');
@@ -46,19 +47,74 @@ const imageToDataUrl = async (source) => {
 
 const exportScheduleAsExcel = async (proyecto, tareas) => {
   const logoData = await imageToDataUrl(spiLogo);
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]));
-  const rows = tareas.map((tarea) => `<tr><td>${escapeHtml(tarea.Descripcion)}</td><td>${escapeHtml(employeeName(tarea.empleado))}</td><td>${Number(tarea.Progreso) || 0}%</td><td>${escapeHtml(formatDate(proyecto.FechaInicio))}</td><td>${escapeHtml(formatDate(tarea.FechaLimite))}</td><td>${escapeHtml(tarea.Estado)}</td></tr>`).join('');
-  const workbook = `<html><head><meta charset="UTF-8"><style>body{font-family:Arial;color:#263942}table{border-collapse:collapse;width:100%}th{background:#168aad;color:#fff;padding:10px;text-align:left}td{border:1px solid #dbe5e8;padding:9px}h1{color:#168aad}img{height:38px}</style></head><body><img src="${logoData}" alt="SPI RH"><h1>${escapeHtml(proyecto.Nombre)}</h1><p>${escapeHtml(proyecto.Descripcion)}</p><p><strong>Periodo:</strong> ${escapeHtml(formatDate(proyecto.FechaInicio))} — ${escapeHtml(formatDate(proyecto.FechaFin))}</p><table><thead><tr><th>Actividad</th><th>Asignado a</th><th>Progreso</th><th>Inicio</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
-  const blob = new Blob([workbook], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'SPI RH';
+  workbook.created = new Date();
+  const sheet = workbook.addWorksheet('Cronograma', { views: [{ state: 'frozen', ySplit: 8 }] });
+  sheet.properties.defaultRowHeight = 22;
+  sheet.columns = [
+    { width: 6 }, { width: 36 }, { width: 32 }, { width: 14 }, { width: 16 }, { width: 16 }, { width: 14 },
+  ];
+  sheet.mergeCells('A1:G1');
+  sheet.getCell('A1').value = 'CRONOGRAMA DE ACTIVIDADES';
+  sheet.getCell('A1').font = { name: 'Arial', size: 18, bold: true, color: { argb: 'FFFFFFFF' } };
+  sheet.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '146C80' } };
+  sheet.getCell('A1').alignment = { vertical: 'middle' };
+  sheet.getRow(1).height = 34;
+  sheet.mergeCells('A2:B4');
+  const imageId = workbook.addImage({ base64: logoData, extension: logoData.includes('svg') ? 'svg' : 'png' });
+  sheet.addImage(imageId, { tl: { col: 0.2, row: 1.2 }, ext: { width: 118, height: 56 } });
+  sheet.mergeCells('C2:G2');
+  sheet.getCell('C2').value = proyecto.Nombre;
+  sheet.getCell('C2').font = { name: 'Arial', size: 16, bold: true, color: { argb: '146C80' } };
+  sheet.mergeCells('C3:G3');
+  sheet.getCell('C3').value = proyecto.Descripcion || 'Sin descripción';
+  sheet.getCell('C3').font = { name: 'Arial', size: 10, color: { argb: '5A6C73' } };
+  sheet.mergeCells('C4:G4');
+  sheet.getCell('C4').value = `Periodo: ${formatDate(proyecto.FechaInicio)} — ${formatDate(proyecto.FechaFin)}`;
+  sheet.getCell('C4').font = { name: 'Arial', size: 10, bold: true, color: { argb: '168AAD' } };
+  sheet.mergeCells('A6:G6');
+  sheet.getCell('A6').value = 'DETALLE DE ACTIVIDADES';
+  sheet.getCell('A6').font = { name: 'Arial', size: 11, bold: true, color: { argb: '146C80' } };
+  sheet.getRow(6).height = 24;
+  const headerRow = sheet.getRow(8);
+  ['#', 'Actividad', 'Asignado a', 'Progreso', 'Inicio', 'Fecha límite', 'Estado'].forEach((value, index) => {
+    const cell = headerRow.getCell(index + 1);
+    cell.value = value;
+    cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '168AAD' } };
+    cell.alignment = { vertical: 'middle', horizontal: index === 0 || index === 3 ? 'center' : 'left' };
+    cell.border = { bottom: { style: 'medium', color: { argb: '0C6F8B' } } };
+  });
+  headerRow.height = 28;
+  tareas.forEach((tarea, index) => {
+    const row = sheet.addRow([index + 1, tarea.Descripcion, employeeName(tarea.empleado), Number(tarea.Progreso) || 0, proyecto.FechaInicio || '', tarea.FechaLimite || '', tarea.Estado || 'Por Hacer']);
+    row.height = 26;
+    row.eachCell((cell, column) => {
+      cell.font = { name: 'Arial', size: 10, color: { argb: '263942' } };
+      cell.alignment = { vertical: 'middle', horizontal: column === 1 || column === 4 ? 'center' : 'left', wrapText: column === 2 || column === 3 };
+      cell.border = { bottom: { style: 'thin', color: { argb: 'D7E3E6' } } };
+      if (index % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'F4F9FA' } };
+    });
+    row.getCell(4).numFmt = '0"%"';
+    row.getCell(4).font = { name: 'Arial', size: 10, bold: true, color: { argb: '168AAD' } };
+    row.getCell(5).numFmt = 'dd-mmm-yyyy';
+    row.getCell(6).numFmt = 'dd-mmm-yyyy';
+    row.getCell(7).font = { name: 'Arial', size: 10, bold: true, color: { argb: Number(tarea.Progreso) >= 100 ? '28A56A' : Number(tarea.Progreso) > 0 ? 'D18A00' : '9A6A75' } };
+  });
+  sheet.autoFilter = { from: 'A8', to: 'G8' };
+  sheet.views = [{ state: 'frozen', ySplit: 8 }];
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.xls`;
+  link.download = `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.xlsx`;
   link.click();
   URL.revokeObjectURL(url);
 };
 
-const ProjectSchedule = ({ proyecto, tareas, scheduleRef, onExportExcel, onExportPdf }) => {
+const ProjectSchedule = ({ proyecto, tareas, scheduleRef, logoData, onExportExcel, onExportPdf }) => {
   const start = new Date(`${proyecto.FechaInicio}T00:00:00`);
   const end = new Date(`${proyecto.FechaFin}T00:00:00`);
   const totalDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
@@ -80,7 +136,7 @@ const ProjectSchedule = ({ proyecto, tareas, scheduleRef, onExportExcel, onExpor
         <div><h2>Cronograma de actividades</h2><p>Vista generada automáticamente con las tareas y fechas del proyecto.</p></div>
         <div className="project-schedule-export-actions"><button type="button" onClick={onExportExcel}>Exportar Excel</button><button type="button" onClick={onExportPdf}>Exportar PDF</button></div>
       </div>
-      <div ref={scheduleRef} className="project-schedule-export-content"><div className="project-schedule-export-brand"><img src={spiLogo} alt="SPI RH" /><div><strong>{proyecto.Nombre}</strong><span>{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</span></div></div>
+      <div ref={scheduleRef} className="project-schedule-export-content"><div className="project-schedule-export-brand"><img src={logoData || spiLogo} alt="SPI RH" /><div><strong>{proyecto.Nombre}</strong><span>{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</span></div></div>
       {tareas.length ? <div className="project-excel-schedule">
         <div className="project-excel-header">
           <span>Actividad</span><span>Asignado a</span><span>Progreso</span><span>Inicio</span><span>Fin</span><span>Días</span>
@@ -128,7 +184,12 @@ const ProyectoDetailPage = () => {
   const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
   const [taskError, setTaskError] = useState('');
   const [activeTab, setActiveTab] = useState('resumen');
+  const [scheduleLogo, setScheduleLogo] = useState('');
   const scheduleRef = useRef(null);
+
+  useEffect(() => {
+    imageToDataUrl(spiLogo).then(setScheduleLogo).catch(() => setScheduleLogo(spiLogo));
+  }, []);
 
   const handleExportExcel = async () => {
     try { await exportScheduleAsExcel(proyecto, tareas); toast.success('Cronograma exportado a Excel.'); } catch (error) { console.error(error); toast.error('No se pudo exportar el Excel.'); }
@@ -137,7 +198,12 @@ const ProyectoDetailPage = () => {
   const handleExportPdf = async () => {
     if (!scheduleRef.current) return;
     try {
-      await html2pdf().set({ margin: 8, filename: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(scheduleRef.current).save();
+      const logoData = scheduleLogo || await imageToDataUrl(spiLogo);
+      const exportNode = scheduleRef.current.cloneNode(true);
+      exportNode.querySelectorAll('img').forEach((image) => { image.src = logoData; });
+      exportNode.style.background = '#ffffff';
+      exportNode.style.padding = '18px';
+      await html2pdf().set({ margin: 6, filename: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(exportNode).save();
       toast.success('Cronograma exportado a PDF.');
     } catch (error) { console.error(error); toast.error('No se pudo exportar el PDF.'); }
   };
@@ -368,7 +434,7 @@ const ProyectoDetailPage = () => {
         ) : <p className="admin-detail-empty">Aún no hay tareas registradas.</p>}
       </section>
 
-      </> : <ProjectSchedule proyecto={proyecto} tareas={tareas} scheduleRef={scheduleRef} onExportExcel={handleExportExcel} onExportPdf={handleExportPdf} />}
+      </> : <ProjectSchedule proyecto={proyecto} tareas={tareas} scheduleRef={scheduleRef} logoData={scheduleLogo} onExportExcel={handleExportExcel} onExportPdf={handleExportPdf} />}
 
       <Modal isOpen={isTaskModalOpen} onClose={closeTaskModal}>
         <h2>{isEditingTask ? 'Editar tarea' : 'Nueva tarea'}</h2>
