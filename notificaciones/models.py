@@ -9,6 +9,15 @@ class Notificacion(models.Model):
         ('capacitacion', 'Capacitación'),
         ('evaluacion', 'Evaluación'),
         ('contrato', 'Contrato'),
+        ('asistencia', 'Asistencia'),
+        ('documento', 'Documento'),
+        ('vacaciones', 'Vacaciones'),
+        ('permiso', 'Permiso'),
+        ('nomina', 'Nómina'),
+        ('ascenso', 'Ascenso'),
+        ('beneficio', 'Beneficio'),
+        ('empleado', 'Empleado'),
+        ('seguridad', 'Seguridad'),
     ]
     PRIORIDAD_CHOICES = [
         ('alta', 'Alta'),

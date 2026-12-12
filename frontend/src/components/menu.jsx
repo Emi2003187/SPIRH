@@ -22,6 +22,7 @@ const Menu = () => {
   const menuItems = [
     { name: "", image: lineasImg }, 
     { name: 'Inicio', image: homeIcon, route: '/' },
+    { name: 'Notificaciones', image: reportes, route: '/notificaciones'},
     { name: 'Empleados', image: Usuario, route: '/empleados' },
     { name: 'Asistencias', image: prenomina, route: '/asistencias' },
     { name: 'Áreas de trabajo', image: area, route: '/areatrabajo'},

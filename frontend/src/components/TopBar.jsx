@@ -24,6 +24,7 @@ const TopBar = () => {
   const [employee, setEmployee] = useState(null);
   const [credenciales, setCredenciales] = useState([]);
   const [notificaciones, setNotificaciones] = useState([]);
+  const [showNotifications, setShowNotifications] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -110,10 +111,16 @@ const TopBar = () => {
         </Link>
       </div>
       <div className="user-info">
-        <Link to="/notificaciones" className="notification-bell" aria-label="Ver notificaciones">
+        <div className="notification-center">
+        <button type="button" className="notification-bell" aria-label="Ver notificaciones" onClick={() => setShowNotifications((value) => !value)}>
           <span aria-hidden="true">🔔</span>
           {notificaciones.filter((item) => !item.Leida).length > 0 && <b>{notificaciones.filter((item) => !item.Leida).length}</b>}
-        </Link>
+        </button>
+        {showNotifications && <div className="notification-popover">
+          <div className="notification-popover-header"><strong>Notificaciones</strong><Link to="/notificaciones" onClick={() => setShowNotifications(false)}>Ver todas</Link></div>
+          {notificaciones.length === 0 ? <p className="notification-popover-empty">No hay notificaciones.</p> : notificaciones.slice(0, 4).map((item) => <Link key={item.NotificacionID} to={item.Url || '/notificaciones'} className={`notification-popover-item ${item.Leida ? 'read' : ''}`} onClick={() => setShowNotifications(false)}><span className={`notification-dot ${item.Prioridad}`} /><span><strong>{item.Titulo}</strong><small>{item.Mensaje}</small></span></Link>)}
+        </div>}
+        </div>
         <img
           src={getFotoUrl(employee?.Foto)}
           alt="User"
