@@ -106,12 +106,36 @@ const exportScheduleAsExcel = async (proyecto, tareas) => {
   sheet.views = [{ state: 'frozen', ySplit: 8 }];
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  return { blob, fileName: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.xlsx`, logoData };
+};
+
+const downloadBlob = (blob, fileName) => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.xlsx`;
+  link.download = fileName;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+const ScheduleExportPreview = ({ preview, proyecto, onClose, onDownload }) => {
+  if (!preview) return null;
+  const isExcel = preview.type === 'excel';
+  return (
+    <Modal isOpen={Boolean(preview)} onClose={onClose} className="export-preview-modal">
+      <div className="export-preview-header">
+        <div><span>PREVISUALIZACIÓN</span><h2>{isExcel ? 'Cronograma en Excel' : 'Cronograma en PDF'}</h2></div>
+        <img src={preview.logoData} alt="SPI RH" />
+      </div>
+      {isExcel ? (
+        <div className="export-preview-excel">
+          <div className="export-preview-project"><strong>{proyecto.Nombre}</strong><span>{proyecto.Descripcion}</span><small>{formatDate(proyecto.FechaInicio)} — {formatDate(proyecto.FechaFin)}</small></div>
+          <div className="export-preview-table-wrap"><table><thead><tr><th>#</th><th>Actividad</th><th>Asignado a</th><th>Progreso</th><th>Inicio</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>{preview.tareas.map((tarea, index) => { const progress = Number(tarea.Progreso) || 0; return <tr key={tarea.TareaID || index}><td>{index + 1}</td><td>{tarea.Descripcion}</td><td>{employeeName(tarea.empleado)}</td><td className="preview-progress">{progress}%</td><td>{formatDate(proyecto.FechaInicio)}</td><td>{formatDate(tarea.FechaLimite)}</td><td><span className={`preview-status preview-status-${progress >= 100 ? 'done' : progress > 0 ? 'active' : 'pending'}`}>{tarea.Estado}</span></td></tr>; })}</tbody></table></div>
+        </div>
+      ) : <iframe className="export-preview-pdf" src={preview.url} title="Previsualización del cronograma en PDF" />}
+      <div className="export-preview-actions"><button type="button" className="cancel-btn" onClick={onClose}>Cancelar</button><button type="button" className="register-btn" onClick={onDownload}>Descargar {isExcel ? 'Excel' : 'PDF'}</button></div>
+    </Modal>
+  );
 };
 
 const ProjectSchedule = ({ proyecto, tareas, scheduleRef, logoData, onExportExcel, onExportPdf }) => {
@@ -185,6 +209,7 @@ const ProyectoDetailPage = () => {
   const [taskError, setTaskError] = useState('');
   const [activeTab, setActiveTab] = useState('resumen');
   const [scheduleLogo, setScheduleLogo] = useState('');
+  const [exportPreview, setExportPreview] = useState(null);
   const scheduleRef = useRef(null);
 
   useEffect(() => {
@@ -192,7 +217,7 @@ const ProyectoDetailPage = () => {
   }, []);
 
   const handleExportExcel = async () => {
-    try { await exportScheduleAsExcel(proyecto, tareas); toast.success('Cronograma exportado a Excel.'); } catch (error) { console.error(error); toast.error('No se pudo exportar el Excel.'); }
+    try { const result = await exportScheduleAsExcel(proyecto, tareas); setExportPreview({ type: 'excel', ...result, tareas }); } catch (error) { console.error(error); toast.error('No se pudo preparar el Excel.'); }
   };
 
   const handleExportPdf = async () => {
@@ -203,8 +228,8 @@ const ProyectoDetailPage = () => {
       exportNode.querySelectorAll('img').forEach((image) => { image.src = logoData; });
       exportNode.style.background = '#ffffff';
       exportNode.style.padding = '18px';
-      await html2pdf().set({ margin: 6, filename: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(exportNode).save();
-      toast.success('Cronograma exportado a PDF.');
+      const blob = await html2pdf().set({ margin: 6, filename: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(exportNode).outputPdf('blob');
+      setExportPreview({ type: 'pdf', blob, url: URL.createObjectURL(blob), fileName: `cronograma-${proyecto.Nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.pdf`, logoData, tareas });
     } catch (error) { console.error(error); toast.error('No se pudo exportar el PDF.'); }
   };
 
@@ -373,6 +398,7 @@ const ProyectoDetailPage = () => {
   return (
     <main className="admin-detail-page project-detail-page">
       <ToastContainer />
+      <ScheduleExportPreview preview={exportPreview} proyecto={proyecto} onClose={() => { if (exportPreview?.url) URL.revokeObjectURL(exportPreview.url); setExportPreview(null); }} onDownload={() => downloadBlob(exportPreview.blob, exportPreview.fileName)} />
       <button className="admin-detail-back" onClick={() => navigate('/proyecto')}>← Volver a proyectos</button>
       <header className="admin-detail-header project-detail-hero">
         <div><p className="admin-detail-kicker">Proyecto</p><h1>{proyecto.Nombre}</h1><p className="admin-detail-lead">{proyecto.Descripcion}</p></div>
