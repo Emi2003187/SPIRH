@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'nbi',
     'emp',
     'ccp',
+    'notificaciones',
    
 ]
 

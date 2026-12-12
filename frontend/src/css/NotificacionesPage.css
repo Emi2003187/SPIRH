@@ -1,0 +1,17 @@
+.notifications-page { max-width: 1040px; margin: 0 auto; padding: 38px clamp(20px, 4vw, 48px) 70px; color: #263942; }
+.notifications-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.notifications-page-header span { color: #168aad; font-size: 12px; font-weight: 900; letter-spacing: .12em; }
+.notifications-page-header h1 { margin: 8px 0; color: #172c35; font-size: clamp(30px, 4vw, 44px); }
+.notifications-page-header p { margin: 0; color: #6a818a; }
+.notifications-page-header button, .notifications-filters button { border: 0; border-radius: 9px; padding: 11px 16px; background: #087ff5; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.notifications-filters { display: flex; gap: 8px; margin: 30px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #dce7ea; }
+.notifications-filters button { background: #edf4f6; color: #42606b; }
+.notifications-filters button.active { background: #168aad; color: #fff; }
+.notifications-list { display: grid; gap: 12px; }
+.notification-card { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 18px; border: 1px solid #d7e3e6; border-radius: 13px; background: #fff; color: #263942; text-align: left; box-shadow: 0 5px 16px rgba(31, 61, 70, .05); cursor: pointer; }
+.notification-card:hover { border-color: #168aad; transform: translateY(-1px); }
+.notification-card.read { opacity: .68; }
+.notification-dot { flex: 0 0 auto; width: 11px; height: 11px; margin-top: 5px; border-radius: 50%; background: #168aad; }
+.notification-dot.alta { background: #e5484d; }.notification-dot.media { background: #f0a202; }.notification-dot.baja { background: #168aad; }
+.notification-card strong { display: block; color: #203d48; font-size: 16px; }.notification-card p { margin: 6px 0; color: #607780; }.notification-card small { color: #8a9ca2; }.notification-arrow { margin-left: auto; color: #168aad; font-size: 22px; }.notifications-empty { display: grid; gap: 8px; padding: 55px 20px; border: 1px dashed #cbdcdf; border-radius: 14px; color: #6a818a; text-align: center; }.notifications-empty strong { color: #203d48; font-size: 19px; }.notifications-back { display: inline-block; margin-top: 24px; color: #087fa5; font-weight: 800; text-decoration: none; }
+@media (max-width: 700px) { .notifications-page-header { align-items: flex-start; flex-direction: column; }.notifications-page-header button { width: 100%; } }

@@ -47,6 +47,10 @@
   font-weight: bolder;
 }
 
+.notification-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-right: 18px; border-radius: 50%; color: #fff; font-size: 20px; text-decoration: none; }
+.notification-bell:hover { background: rgba(255, 255, 255, .14); }
+.notification-bell b { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+
 .user-avatar {
   width: 40px;
   height: 40px;

@@ -25,6 +25,7 @@ urlpatterns = [
     path('nbi/',include('nbi.urls')),
     path('emp/',include('emp.urls')),
     path('ccp/',include('ccp.urls')),
+    path('notificaciones/', include('notificaciones.urls')),
 ]
 
 

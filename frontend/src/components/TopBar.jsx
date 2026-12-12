@@ -10,6 +10,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { fetchCredenciales, updateCredencialesEstado } from '../api/credenciales';
 import { fetchEmpleadoById } from '../api/empleado';
 import { SERVER_URL } from '../../../env';
+import { fetchNotificaciones } from '../api/notificaciones';
 
 const getFotoUrl = (foto) => {
   if (!foto) return usuario;
@@ -22,6 +23,7 @@ const getFotoUrl = (foto) => {
 const TopBar = () => {
   const [employee, setEmployee] = useState(null);
   const [credenciales, setCredenciales] = useState([]);
+  const [notificaciones, setNotificaciones] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -62,6 +64,20 @@ const TopBar = () => {
     loadCredenciales();
   }, []);
 
+  useEffect(() => {
+    if (!employee?.EmpleadoID) return undefined;
+    const loadNotificaciones = async () => {
+      try {
+        setNotificaciones(await fetchNotificaciones(employee.EmpleadoID));
+      } catch (error) {
+        console.error('Error cargando notificaciones:', error);
+      }
+    };
+    loadNotificaciones();
+    const interval = window.setInterval(loadNotificaciones, 60000);
+    return () => window.clearInterval(interval);
+  }, [employee?.EmpleadoID]);
+
   const loadCredenciales = async () => {
     try {
       const data = await fetchCredenciales();
@@ -94,6 +110,10 @@ const TopBar = () => {
         </Link>
       </div>
       <div className="user-info">
+        <Link to="/notificaciones" className="notification-bell" aria-label="Ver notificaciones">
+          <span aria-hidden="true">🔔</span>
+          {notificaciones.filter((item) => !item.Leida).length > 0 && <b>{notificaciones.filter((item) => !item.Leida).length}</b>}
+        </Link>
         <img
           src={getFotoUrl(employee?.Foto)}
           alt="User"
