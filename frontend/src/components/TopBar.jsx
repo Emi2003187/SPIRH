@@ -10,7 +10,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { fetchCredenciales, updateCredencialesEstado } from '../api/credenciales';
 import { fetchEmpleadoById } from '../api/empleado';
 import { SERVER_URL } from '../../../env';
-import { fetchNotificaciones } from '../api/notificaciones';
 
 const getFotoUrl = (foto) => {
   if (!foto) return usuario;
@@ -23,8 +22,6 @@ const getFotoUrl = (foto) => {
 const TopBar = () => {
   const [employee, setEmployee] = useState(null);
   const [credenciales, setCredenciales] = useState([]);
-  const [notificaciones, setNotificaciones] = useState([]);
-  const [showNotifications, setShowNotifications] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -65,20 +62,6 @@ const TopBar = () => {
     loadCredenciales();
   }, []);
 
-  useEffect(() => {
-    if (!employee?.EmpleadoID) return undefined;
-    const loadNotificaciones = async () => {
-      try {
-        setNotificaciones(await fetchNotificaciones(employee.EmpleadoID));
-      } catch (error) {
-        console.error('Error cargando notificaciones:', error);
-      }
-    };
-    loadNotificaciones();
-    const interval = window.setInterval(loadNotificaciones, 60000);
-    return () => window.clearInterval(interval);
-  }, [employee?.EmpleadoID]);
-
   const loadCredenciales = async () => {
     try {
       const data = await fetchCredenciales();
@@ -111,19 +94,6 @@ const TopBar = () => {
         </Link>
       </div>
       <div className="user-info">
-        <div className="notification-center">
-        <button type="button" className="notification-bell" aria-label="Ver notificaciones" onClick={() => setShowNotifications((value) => !value)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-            <path d="M10 21h4" />
-          </svg>
-          {notificaciones.filter((item) => !item.Leida).length > 0 && <b>{notificaciones.filter((item) => !item.Leida).length}</b>}
-        </button>
-        {showNotifications && <div className="notification-popover">
-          <div className="notification-popover-header"><strong>Notificaciones</strong><Link to="/notificaciones" onClick={() => setShowNotifications(false)}>Ver todas</Link></div>
-          {notificaciones.length === 0 ? <p className="notification-popover-empty">No hay notificaciones.</p> : notificaciones.slice(0, 4).map((item) => <Link key={item.NotificacionID} to={item.Url || '/notificaciones'} className={`notification-popover-item ${item.Leida ? 'read' : ''}`} onClick={() => setShowNotifications(false)}><span className={`notification-dot ${item.Prioridad}`} /><span><strong>{item.Titulo}</strong><small>{item.Mensaje}</small></span></Link>)}
-        </div>}
-        </div>
         <img
           src={getFotoUrl(employee?.Foto)}
           alt="User"
