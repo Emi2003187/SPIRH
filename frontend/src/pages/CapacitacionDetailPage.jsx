@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchCapacitacion } from '../api/capacitacion';
-import { fetchEmpleadosCapacitacion } from '../api/empleadoCapacitacion';
+import { addEmpleadoToCapacitacion, fetchEmpleadosCapacitacion } from '../api/empleadoCapacitacion';
 import { fetchEmpleados } from '../api/empleado';
 import { createTarea, deleteTarea, fetchTareas, updateTarea } from '../api/tarea';
 import Modal from '../components/Modal';
@@ -44,6 +44,9 @@ const CapacitacionDetailPage = () => {
   const [editingTaskId, setEditingTaskId] = useState(null);
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [newTask, setNewTask] = useState({ Descripcion: '', EmpleadoID: '', Progreso: 0, FechaLimite: '' });
+  const [activeTab, setActiveTab] = useState('resumen');
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
@@ -120,6 +123,23 @@ const CapacitacionDetailPage = () => {
     }
   };
 
+  const assignEmployee = async () => {
+    if (!selectedEmployeeId) {
+      toast.error('Selecciona un integrante.');
+      return;
+    }
+    try {
+      await addEmpleadoToCapacitacion({ Empleado: Number(selectedEmployeeId), Capacitacion: Number(id), Conclusion: 'No', Certificacion: 'No' });
+      setSelectedEmployeeId('');
+      setIsAssignModalOpen(false);
+      await loadData();
+      toast.success('Integrante asignado a la capacitación.');
+    } catch (error) {
+      console.error('Error asignando integrante:', error);
+      toast.error('No se pudo asignar el integrante.');
+    }
+  };
+
   if (isLoading) return <main className="admin-detail-page"><p className="admin-detail-feedback">Cargando detalle...</p></main>;
   if (hasError || !capacitacion) {
     return <main className="admin-detail-page"><button className="admin-detail-back" onClick={() => navigate('/capacitacion')}>← Volver a capacitaciones</button><p className="admin-detail-feedback">No se encontró la capacitación.</p></main>;
@@ -144,6 +164,12 @@ const CapacitacionDetailPage = () => {
         <div><span>Periodo</span><strong>{formatDate(capacitacion.FechaInicio)} — {formatDate(capacitacion.FechaFin)}</strong></div>
       </section>
 
+      <nav className="project-detail-tabs" aria-label="Secciones de la capacitación">
+        <button type="button" className={activeTab === 'resumen' ? 'is-active' : ''} onClick={() => setActiveTab('resumen')}>Resumen</button>
+        <button type="button" className={activeTab === 'integrantes' ? 'is-active' : ''} onClick={() => setActiveTab('integrantes')}>Integrantes</button>
+      </nav>
+
+      {activeTab === 'resumen' ? <>
       <section className="admin-detail-section">
         <div className="admin-detail-section-heading"><div><p className="admin-detail-kicker">Seguimiento</p><h2>Duración</h2></div><strong>{progress}%</strong></div>
         <div className="admin-detail-progress"><span style={{ width: `${progress}%` }} /></div>
@@ -167,8 +193,11 @@ const CapacitacionDetailPage = () => {
         })}</div> : <p className="admin-detail-empty">Aún no hay tareas de seguimiento.</p>}
       </section>
 
-      <section className="admin-detail-section">
-        <div className="admin-detail-section-heading"><div><p className="admin-detail-kicker">Participantes</p><h2>Personal inscrito</h2></div><span>{asignados.length} participantes</span></div>
+      </> : <section className="admin-detail-section">
+        <div className="admin-detail-section-heading project-task-heading">
+          <div><p className="admin-detail-kicker">Participantes</p><h2>Integrantes de la capacitación</h2></div>
+          <div className="project-task-actions"><span>{asignados.length} integrantes</span><button type="button" className="project-add-task-btn" onClick={() => setIsAssignModalOpen(true)}>+ Asignar integrante</button></div>
+        </div>
         {asignados.length ? (
           <div className="admin-detail-people-list">
             {asignados.map((item) => {
@@ -176,8 +205,8 @@ const CapacitacionDetailPage = () => {
               return <div className="admin-detail-person" key={`${item.Capacitacion}-${item.Empleado}`}><img src={photoUrl(empleado?.Foto)} alt={`Foto de ${getName(empleado)}`} /><div><strong>{getName(empleado)}</strong><span>{item.Certificacion === 'Si' ? 'Certificación registrada' : 'Participación en curso'}</span></div></div>;
             })}
           </div>
-        ) : <p className="admin-detail-empty">Aún no hay personal inscrito.</p>}
-      </section>
+        ) : <p className="admin-detail-empty">Aún no hay integrantes inscritos.</p>}
+      </section>}
 
       <Modal isOpen={isTaskModalOpen} onClose={() => setIsTaskModalOpen(false)}>
         <h2>{isEditingTask ? 'Editar tarea' : 'Nueva tarea de capacitación'}</h2>
@@ -194,6 +223,16 @@ const CapacitacionDetailPage = () => {
       </Modal>
       <Modal isOpen={Boolean(taskToDelete)} onClose={() => setTaskToDelete(null)}>
         <h2>Eliminar tarea</h2><p>¿Deseas eliminar <strong>{taskToDelete?.Descripcion}</strong>?</p><div className="modal-buttons"><button type="button" className="cancel-btn" onClick={() => setTaskToDelete(null)}>Cancelar</button><button type="button" className="project-task-delete-confirm" onClick={removeTask}>Eliminar</button></div>
+      </Modal>
+      <Modal isOpen={isAssignModalOpen} onClose={() => setIsAssignModalOpen(false)}>
+        <h2>Asignar integrante</h2>
+        <p className="project-assignment-modal-copy">Solo se muestran empleados que todavía no están inscritos en esta capacitación.</p>
+        <label>Empleado disponible</label>
+        <select value={selectedEmployeeId} onChange={(event) => setSelectedEmployeeId(event.target.value)}>
+          <option value="">Selecciona un empleado</option>
+          {empleados.filter((empleado) => !asignados.some((item) => Number(item.Empleado) === Number(empleado.EmpleadoID))).map((empleado) => <option key={empleado.EmpleadoID} value={empleado.EmpleadoID}>{getName(empleado)}</option>)}
+        </select>
+        <div className="modal-buttons"><button type="button" className="cancel-btn" onClick={() => setIsAssignModalOpen(false)}>Cancelar</button><button type="button" className="register-btn" onClick={assignEmployee}>Asignar</button></div>
       </Modal>
     </main>
   );
