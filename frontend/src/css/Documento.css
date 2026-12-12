@@ -240,9 +240,24 @@
 .documento-file-image { display: block; max-width: 100%; max-height: 720px; margin: 0 auto; border: 1px solid #d7e3e6; border-radius: 12px; object-fit: contain; }
 .documento-preview-note { margin: 10px 0 0; color: #71868e; font-size: 13px; }
 .documento-detail-error { color: #b42318; font-weight: 700; }
+.documento-detail-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 30px; }
+.documento-secondary-btn, .documento-preview-btn { border: 0; border-radius: 9px; padding: 12px 18px; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.documento-secondary-btn { background: #6c757d; color: #fff; }
+.documento-preview-btn { background: #087ff5; color: #fff; }
+.documento-file-preview-modal { display: flex; flex-direction: column; width: min(920px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; height: min(620px, calc(100vh - 24px)) !important; min-height: 560px; max-height: calc(100vh - 24px); padding: 0 !important; overflow: hidden; }
+.documento-file-preview-modal .modal-close-btn { z-index: 3; top: 12px; right: 16px; color: #fff; font-size: 25px; }
+.documento-preview-modal-heading { flex: 0 0 70px; box-sizing: border-box; padding: 10px 52px 8px 24px; background: #087ff5; color: #fff; }
+.documento-preview-modal-heading span { color: rgba(255, 255, 255, .82); font-size: 11px; font-weight: 900; letter-spacing: .12em; }
+.documento-preview-modal-heading h2 { margin: 2px 0 0; color: #fff; font-size: 21px; line-height: 25px; }
+.documento-file-preview-modal .documento-file-frame { flex: 1 1 auto; min-height: 0; height: auto; border: 0; border-radius: 0; }
+.documento-file-preview-modal .documento-file-image { max-width: calc(100% - 32px); max-height: 390px; margin: 16px auto 0; }
+.documento-file-preview-modal .documento-preview-note { flex: 0 0 auto; margin: 8px 22px; }
+.documento-preview-modal-actions { display: flex; flex: 0 0 70px; align-items: center; justify-content: flex-end; gap: 12px; padding: 12px 22px; border-top: 1px solid #dce7ea; background: #fff; }
 
 @media (max-width: 700px) {
   .documento-detail-heading { align-items: flex-start; flex-direction: column-reverse; }
   .documento-detail-grid { grid-template-columns: 1fr; }
   .documento-preview-section-heading { align-items: flex-start; flex-direction: column; }
+  .documento-detail-actions { flex-direction: column; }
+  .documento-file-preview-modal { min-height: 480px; }
 }

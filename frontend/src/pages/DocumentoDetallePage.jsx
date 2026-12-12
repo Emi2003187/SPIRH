@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchDocumentoById } from '../api/documento';
 import { fetchEmpleados } from '../api/empleado';
+import Modal from '../components/Modal';
 import usuarioDefault from '../assets/usuario.png';
 import '../css/Documento.css';
 
@@ -11,6 +12,7 @@ const DocumentoDetallePage = () => {
   const [empleado, setEmpleado] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   useEffect(() => {
     const loadDocumento = async () => {
@@ -50,12 +52,17 @@ const DocumentoDetallePage = () => {
           <div><span>Empleado</span><strong>{employeeName}</strong></div>
           <div><span>Archivo</span><strong>{fileName}</strong></div>
         </div>
-        <div className="documento-preview-section">
-          <div className="documento-preview-section-heading"><div><span className="documento-detail-kicker">ARCHIVO</span><h2>Previsualización del documento</h2></div><a href={fileUrl} download={fileName} className="documento-download-btn">Descargar</a></div>
-          {isImage ? <img src={fileUrl} alt={documento.Descripcion} className="documento-file-image" /> : <iframe title={`Previsualización de ${documento.Descripcion}`} src={fileUrl} className="documento-file-frame" />}
-          <p className="documento-preview-note">Si el formato no permite visualizarse en el navegador, utiliza el botón Descargar.</p>
+        <div className="documento-detail-actions">
+          <Link to="/documento" className="documento-secondary-btn">Volver</Link>
+          <button type="button" className="documento-preview-btn" onClick={() => setIsPreviewOpen(true)}>Previsualizar documento</button>
         </div>
       </section>
+      <Modal isOpen={isPreviewOpen} onClose={() => setIsPreviewOpen(false)} className="documento-file-preview-modal">
+        <div className="documento-preview-modal-heading"><span>PREVISUALIZACIÓN</span><h2>{documento.Descripcion}</h2></div>
+        {isImage ? <img src={fileUrl} alt={documento.Descripcion} className="documento-file-image" /> : <iframe title={`Previsualización de ${documento.Descripcion}`} src={fileUrl} className="documento-file-frame" />}
+        <p className="documento-preview-note">Si el formato no permite visualizarse en el navegador, utiliza el botón Descargar.</p>
+        <div className="documento-preview-modal-actions"><button type="button" className="documento-secondary-btn" onClick={() => setIsPreviewOpen(false)}>Cerrar</button><a href={fileUrl} download={fileName} className="documento-download-btn">Descargar</a></div>
+      </Modal>
     </div>
   );
 };
