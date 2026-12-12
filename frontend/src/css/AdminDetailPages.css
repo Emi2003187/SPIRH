@@ -355,8 +355,8 @@
 .project-schedule-pdf-content .project-excel-schedule { overflow: visible; }
 .project-schedule-pdf-content .project-excel-header,
 .project-schedule-pdf-content .project-excel-rows .project-schedule-row { grid-template-columns: 210px 155px 70px 92px 92px 68px minmax(0, 1fr); min-width: 0; }
-.project-schedule-pdf-content .project-excel-timeline-header { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); min-width: 0; }
-.project-schedule-pdf-content .project-excel-timeline-header span { padding: 6px 1px; font-size: 7px; writing-mode: horizontal-tb; transform: none; white-space: nowrap; overflow: hidden; }
+.project-schedule-pdf-content .project-excel-timeline-header { grid-template-columns: repeat(auto-fit, minmax(18px, 1fr)); min-height: 58px; min-width: 0; }
+.project-schedule-pdf-content .project-excel-timeline-header span { padding: 6px 2px; font-size: 8px; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; }
 .project-schedule-pdf-content .project-excel-rows .project-schedule-row > span { padding: 8px 7px; font-size: 9px; }
 .project-schedule-pdf-content .project-excel-activity strong { font-size: 10px; }
 .project-schedule-pdf-content .project-excel-assignee { font-size: 9px !important; }
