@@ -386,6 +386,7 @@ const Contrato = () => {
           </button>
         </div>
       </div>
+      <div className="contrato-table-wrap">
       <table className="contrato-table">
         <thead>
           <tr>
@@ -410,7 +411,9 @@ const Contrato = () => {
               <td className="center">
                 <div className="empleado-info">
                   <img src={contrato.Empleado.Foto || usuarioDefault} alt="Foto del empleado" className="empleado-foto" />
-                  {contrato.Empleado?.NombrePila} {contrato.Empleado?.ApellidoPat}
+                  <span className="contrato-empleado-nombre">
+                    {contrato.Empleado?.NombrePila} {contrato.Empleado?.ApellidoPat}
+                  </span>
                 </div>
               </td>
               <td className="center">{contrato.AreaTrabajo?.Nombre}</td>
@@ -429,6 +432,7 @@ const Contrato = () => {
           ))}
         </tbody>
       </table>
+      </div>
   
       {/* Modal para Crear Contrato */}
       <Modal isOpen={isCreateModalOpen} onClose={closeModals}>

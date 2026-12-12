@@ -1,15 +1,21 @@
 .contrato-container {
-  padding: 20px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px clamp(20px, 4vw, 48px) 60px;
+  color: #263942;
 }
 
 .contrato-table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 1180px;
+  table-layout: fixed;
 }
 
 .contrato-table th, .contrato-table td {
   border: 1px solid #ddd;
-  padding: 8px;
+  padding: 10px 12px;
+  vertical-align: middle;
 }
 
 .contrato-table tr:hover {
@@ -41,21 +47,35 @@
 }
 
 .actions-cell {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
+  display: table-cell;
+  padding: 8px 10px !important;
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
 }
 
 .edit-btn, .delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 3px;
+  border: none;
+  border-radius: 8px;
   background-color: transparent;
   border: none;
   cursor: pointer;
 }
 
 .edit-btn img, .delete-btn img {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
 }
+
+.edit-btn { background: #20b3df; }
+.delete-btn { background: #f01824; }
 
 .edit-btn:hover img {
   filter: brightness(0.8);
@@ -138,30 +158,60 @@
 .empleado-info {
   display: flex;
   align-items: center;
-  /* margin-right: -20px; */
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
 }
 
 .empleado-foto {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  margin-right: 5px;
+  flex: 0 0 auto;
+  object-fit: cover;
 }
+
+.contrato-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #d7e3e6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(31, 61, 70, .06);
+}
+
+.contrato-table th:nth-child(1), .contrato-table td:nth-child(1) { width: 48px; }
+.contrato-table th:nth-child(2), .contrato-table td:nth-child(2) { width: 125px; }
+.contrato-table th:nth-child(3), .contrato-table td:nth-child(3) { width: 125px; }
+.contrato-table th:nth-child(4), .contrato-table td:nth-child(4) { width: 125px; }
+.contrato-table th:nth-child(5), .contrato-table td:nth-child(5) { width: 115px; }
+.contrato-table th:nth-child(6), .contrato-table td:nth-child(6) { width: 260px; }
+.contrato-table th:nth-child(7), .contrato-table td:nth-child(7) { width: 180px; }
+.contrato-table th:nth-child(8), .contrato-table td:nth-child(8) { width: 230px; }
+.contrato-empleado-nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .pdf-btn {
   background-color: #999999;
   color: white;
   border: none;
-  padding: 10px 20px;
+  width: 132px;
+  height: 52px;
+  padding: 6px 8px;
   border-radius: 5px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
+  margin: 0 3px;
+  line-height: 1.05;
+  text-align: center;
 }
 
 .pdf-btn img {
-  margin-right: 8px;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
 }
 
 .pdf-btn:hover {
