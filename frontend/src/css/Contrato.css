@@ -313,13 +313,13 @@
 .contrato-detail-actions .cancel-btn, .contrato-preview-actions .cancel-btn { background: #6c757d; }
 .contrato-detail-actions .register-btn, .contrato-preview-actions .register-btn { background: #087ff5; }
 .contrato-detail-error { color: #b42318; font-weight: 700; }
-.contrato-pdf-preview-modal { width: min(920px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; max-height: 88vh; padding: 0 !important; overflow: hidden; }
+.contrato-pdf-preview-modal { display: flex; flex-direction: column; width: min(920px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; height: min(720px, calc(100vh - 32px)); max-height: calc(100vh - 32px); padding: 0 !important; overflow: hidden; }
 .contrato-pdf-preview-modal .modal-close-btn { z-index: 3; top: 12px; right: 16px; color: #fff; font-size: 25px; }
-.contrato-preview-heading { padding: 18px 52px 18px 24px; border: 0; background: #087ff5; }
+.contrato-preview-heading { flex: 0 0 70px; box-sizing: border-box; padding: 10px 52px 8px 24px; border: 0; background: #087ff5; }
 .contrato-preview-heading span { color: rgba(255, 255, 255, .82); font-size: 11px; }
-.contrato-preview-heading h2 { margin: 4px 0 0; text-align: left; color: #fff; font-size: 22px; }
-.contrato-pdf-iframe { display: block; width: 100%; height: min(68vh, 650px); margin: 0; border: 0; border-radius: 0; background: #30343b; }
-.contrato-preview-actions { display: flex; justify-content: flex-end; gap: 12px; margin: 0; padding: 14px 22px; border-top: 1px solid #dce7ea; background: #fff; }
+.contrato-preview-heading h2 { margin: 2px 0 0 !important; text-align: left; color: #fff !important; font-size: 21px !important; line-height: 25px; }
+.contrato-pdf-iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; margin: 0; border: 0; border-radius: 0; background: #30343b; }
+.contrato-preview-actions { display: flex; flex: 0 0 70px; box-sizing: border-box; align-items: center; justify-content: flex-end; gap: 12px; margin: 0; padding: 12px 22px; border-top: 1px solid #dce7ea; background: #fff; }
 
 .contrato-pdf-render { box-sizing: border-box; width: 190mm; min-height: 270mm; padding: 16mm; color: #243942; background: #fff; font-family: Arial, sans-serif; font-size: 12pt; line-height: 1.45; }
 .contrato-pdf-header { display: flex; align-items: center; gap: 18px; padding-bottom: 14px; border-bottom: 2px solid #168aad; }
