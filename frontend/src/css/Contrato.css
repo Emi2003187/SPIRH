@@ -313,10 +313,10 @@
 .contrato-detail-actions .cancel-btn, .contrato-preview-actions .cancel-btn { background: #6c757d; }
 .contrato-detail-actions .register-btn, .contrato-preview-actions .register-btn { background: #087ff5; }
 .contrato-detail-error { color: #b42318; font-weight: 700; }
-.contrato-pdf-preview-modal { width: min(1040px, 92vw); max-width: 92vw; padding: 28px; }
+.contrato-pdf-preview-modal { width: min(1200px, 94vw) !important; max-width: 94vw !important; padding: 34px !important; }
 .contrato-preview-heading { padding-bottom: 16px; border-bottom: 1px solid #dce7ea; }
 .contrato-preview-heading h2 { margin: 8px 0 0; text-align: left; color: #203d48; }
-.contrato-pdf-iframe { display: block; width: 100%; height: min(72vh, 760px); margin-top: 20px; border: 1px solid #d7e3e6; border-radius: 10px; background: #30343b; }
+.contrato-pdf-iframe { display: block; width: 100%; height: min(78vh, 860px); margin-top: 20px; border: 1px solid #d7e3e6; border-radius: 10px; background: #30343b; }
 .contrato-preview-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
 
 @media (max-width: 700px) {

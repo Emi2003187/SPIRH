@@ -7,6 +7,8 @@ import { fetchAreaById, fetchAreaTrabajoByEmpleado } from '../api/area-trabajo';
 import Modal from '../components/Modal';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import html2pdf from 'html2pdf.js';
+import logo from '../assets/RH-logo-text.png';
 import '../css/Contrato.css';
 import lapiz from '../assets/lapiz-crud.png';
 import basura from '../assets/basura.png';
@@ -36,6 +38,9 @@ const Contrato = () => {
   const [filtro, setFiltro] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [usuarioLoggeado, setUsuarioLoggeado] = useState(''); // Estado para almacenar el nombre del usuario loggeado
+  const [pdfUrl, setPdfUrl] = useState('');
+  const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
+  const [isPdfLoading, setIsPdfLoading] = useState(false);
 
   useEffect(() => {
     const query = new URLSearchParams(location.search);
@@ -302,8 +307,29 @@ const Contrato = () => {
     }
   });
 
-  const openPdfPreview = (contrato) => {
-    navigate(`/contrato/${contrato.ContratacionID}?pdf=1`);
+  const openPdfPreview = async (contrato) => {
+    setIsPdfLoading(true);
+    try {
+      const employeeName = `${contrato.Empleado?.NombrePila || ''} ${contrato.Empleado?.ApellidoPat || ''}`.trim();
+      const element = document.createElement('div');
+      element.className = 'contrato-pdf-render';
+      element.innerHTML = `
+        <div class="contrato-pdf-header"><img src="${logo}" alt="SPI RH" /><div><h1>Sistema de Gestión de Recursos Humanos</h1><p>Documento de contratación</p></div></div>
+        <div class="contrato-pdf-title"><h2>Contrato laboral</h2><span>${formatFecha(contrato.FechaContratacion)}</span></div>
+        <div class="contrato-pdf-grid"><div><span>Empleado</span><strong>${employeeName}</strong></div><div><span>Área de trabajo</span><strong>${contrato.AreaTrabajo?.Nombre || 'No especificada'}</strong></div><div><span>Tipo de contrato</span><strong>${contrato.TipoContrato}</strong></div><div><span>Duración</span><strong>${contrato.DuracionAnios} años</strong></div><div><span>Salario inicial</span><strong>$${contrato.SalarioInicial}</strong></div></div>
+        <p class="contrato-pdf-copy">Por medio del presente, se hace constar que <strong>${employeeName}</strong> ha sido registrado y dado de alta para desempeñarse en el área de <strong>${contrato.AreaTrabajo?.Nombre || 'la organización'}</strong>, con un salario inicial de <strong>$${contrato.SalarioInicial}</strong> semanales, durante un periodo de <strong>${contrato.DuracionAnios} años</strong>.</p>
+        <div class="contrato-pdf-signatures"><div>________________________<br/><strong>Administración de RH</strong></div><div>________________________<br/><strong>${employeeName}</strong></div></div>`;
+      document.body.appendChild(element);
+      const blob = await html2pdf().from(element).set({ margin: 10, filename: 'contrato.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).outputPdf('blob');
+      element.remove();
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      setPdfUrl(URL.createObjectURL(blob));
+      setIsPdfPreviewOpen(true);
+    } catch (error) {
+      toast.error('No fue posible generar la previsualización del PDF.');
+    } finally {
+      setIsPdfLoading(false);
+    }
   };
   
   return (
@@ -542,6 +568,12 @@ const Contrato = () => {
           <button onClick={handleDelete} className="register-btn">Eliminar</button>
           <button onClick={closeModals} className="cancel-btn">Cancelar</button>
         </div>
+      </Modal>
+
+      <Modal isOpen={isPdfPreviewOpen} onClose={() => setIsPdfPreviewOpen(false)} className="contrato-pdf-preview-modal">
+        <div className="contrato-preview-heading"><span>PREVISUALIZACIÓN</span><h2>Contrato en PDF</h2></div>
+        {isPdfLoading ? <p>Preparando documento...</p> : pdfUrl && <iframe title="Previsualización del contrato PDF" src={pdfUrl} className="contrato-pdf-iframe" />}
+        <div className="contrato-preview-actions"><button type="button" className="cancel-btn" onClick={() => setIsPdfPreviewOpen(false)}>Cerrar</button>{pdfUrl && <a className="register-btn" href={pdfUrl} download="contrato.pdf">Descargar PDF</a>}</div>
       </Modal>
   
     </div>
